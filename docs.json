@@ -264,6 +264,7 @@
               "POST /v2/campaigns/{campaign_id}/pause",
               "POST /v2/campaigns/{campaign_id}/resume",
               "GET /v2/campaigns/{campaign_id}/history",
+              "GET /v2/campaigns/{campaign_id}/warnings",
               "POST /v2/campaigns/{campaign_id}/contacts/{contact_id}/retry",
               "GET /v2/campaigns/{campaign_id}/contacts/{contact_id}/attempts",
               "GET /v2/campaigns/{campaign_id}/report",
