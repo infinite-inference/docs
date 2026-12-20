@@ -614,6 +614,9 @@ digit by digit and ask "सही है?".
   webhooks.
 - `caller_number`, `called_number` and `forwarded_from` don't change. They are
   filled on incoming calls only.
+- When the caller is someone your campaign dialled from that number, the call
+  also gets their campaign contact's variables. See
+  [Calling back](/v2/campaigns#calling-back).
 
 ### Per-call prompt
 
