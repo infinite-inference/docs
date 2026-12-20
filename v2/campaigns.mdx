@@ -577,7 +577,7 @@ response and as `data.campaign.always_on` on every
 An always-on campaign ends when you [stop](#stop-a-campaign) it, or when its
 `end_date` is behind it. Then it completes and sends `campaign.completed` as
 usual. Set `end_date` as far ahead as you want the campaign to stay open. To
-move it later, pause the campaign, `PATCH` the new `end_date` and resume.
+move it later, `PATCH` the new `end_date`, even while it runs.
 Running out of contacts never completes it and sends no event.
 
 The money rules are the same as for any campaign. The wallet check pauses it
@@ -1085,8 +1085,10 @@ when it is the only field in the request. It replaces the whole list; `[]`
 clears it.
 
 While it is running, only the pacing, the agent's version, the connected-call
-limit and the keyterms can change: `max_concurrent`, `slots`, `agent_revision`,
-`pause_after_connected` and `keyterms`. They take effect straight away. Anything else
+limit, the keyterms and a later last day can change: `max_concurrent`, `slots`,
+`agent_revision`, `pause_after_connected`, `keyterms` and an `end_date` after the
+current one. They take effect straight away, and a later `end_date` keeps it
+calling into the new days. Anything else (an earlier `end_date` too)
 returns `409 conflict`, because changing the retry policy or the budget under a
 live dialler would leave the campaign's own report describing settings that
 were never in force for half of its calls. Pause it, patch it, then resume it.
@@ -1735,6 +1737,77 @@ curl -X POST https://sandbox.voice.miraiminds.co/v2/campaigns/cmp_01K7QAC5N9P4R7
 Without the header, `by` is the `by` you sent in a [pause body](#pause-a-campaign),
 then your API key's label, then `API`. Changes made in the console carry your
 workspace's name.
+
+---
+
+## Campaign warnings
+
+```http
+GET /v2/campaigns/{id}/warnings
+```
+
+What is about to go wrong with a campaign, while there is still time to fix
+it. We check every running campaign every 20 minutes and tell you once, in the
+app and by email to the campaign's [email updates](#email-updates) list. The
+same list is on the campaign's page in the console.
+
+<Note>
+  Warnings are rolling out. Until they are on for your workspace, this answers
+  an empty list.
+</Note>
+
+| `kind` | When | What fixes it (`action.kind`) |
+| :--- | :--- | :--- |
+| `wont_finish` | On its last day, or from midday the day before, about `facts.people_left` people will still be waiting when its calling hours end. Counted from the people waiting, the tries each has left, the campaign's own pace and how many pick up. Warns at 10 people or more. | `extend`: `PATCH` a later `end_date` (allowed while it runs), or raise `max_concurrent`. |
+| `length_cap_cuts` | At least 2% of its answered calls in the last 7 days (and at least 10) ran into its `max_duration_secs` while its agent allows longer calls. | `edit_limit`: pause, raise `max_duration_secs`, resume. |
+| `result_fields_empty` | Its agent's latest answered calls (50 or more) leave its result fields mostly empty: under 15% filled on average, or every field under 10%. The fields that come back empty are listed. Checked once a week per agent version. | `open_results`: check the agent's result fields still match what it asks. |
+
+A warning goes away by itself once a later check finds the problem gone: the
+last day moved, the limit raised, or the calls ended.
+
+```bash
+curl https://sandbox.voice.miraiminds.co/v2/campaigns/cmp_01K7QAC5N9P4R7S3T6V8W2X4YB/warnings \
+  -H "Authorization: Bearer sk_live_YOUR_API_KEY"
+```
+
+```json title="200 OK"
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "campaign_warning",
+      "id": "cwn_01K7QB2M4P6R8T0V2X4Z6B8D0F",
+      "kind": "wont_finish",
+      "campaign_id": "cmp_01K7QAC5N9P4R7S3T6V8W2X4YB",
+      "agent_id": null,
+      "agent_revision": null,
+      "audience": "everyone",
+      "since": "2026-11-05T08:40:00Z",
+      "updated_at": "2026-11-06T09:00:00Z",
+      "title": "About 2,258 will still be waiting when Diwali leads ends",
+      "message": "About 2,258 people will still be waiting when Diwali leads ends at 9:00 pm. Add a day or raise calls at once.",
+      "figure": { "value": 2258, "label": "still waiting at the end" },
+      "action": { "kind": "extend", "label": "Add a day" },
+      "facts": {
+        "campaign_name": "Diwali leads", "people_left": 2258, "pending": 4700,
+        "ends_at": "2026-11-06T15:30:00Z", "last_day": "2026-11-06", "timezone": "Asia/Kolkata"
+      }
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `kind` | enum | `wont_finish` \| `length_cap_cuts` \| `result_fields_empty`. New kinds may be added: ignore ones you don't know. |
+| `campaign_id` / `agent_id` / `agent_revision` | string \| integer \| null | What it is about. `result_fields_empty` is about an agent version, and shows on every campaign that calls with it. |
+| `since` / `updated_at` | string | When it was first found, and when its numbers were last checked. |
+| `title` / `message` | string | Plain words, ready to show. |
+| `figure` | object | The one number (`value`) and what it counts (`label`). |
+| `action` | object | `kind` (`extend`, `edit_limit`, `open_results`) and a button `label`. |
+| `facts` | object | The numbers behind it. `wont_finish`: `people_left`, `pending`, `ends_at`, `last_day`, `timezone`. `length_cap_cuts`: `cut`, `connected`, `share_pct`, `campaign_max_secs`, `agent_max_secs`. `result_fields_empty`: `analysed`, `declared`, `fill_pct`, `empty` (each `field`, how many calls `written` it and its `share_pct`). |
+
+`404 not_found` for an unknown id and for one in another workspace.
 
 ---
 

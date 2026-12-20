@@ -3722,7 +3722,7 @@
                   },
                   "timing": {
                     "additionalProperties": false,
-                    "description": "Web and phone calls only (not realtime). Seconds count from live media start; max_duration_secs stays the hard cap. The *_before_end values must be at most the call's effective max_duration_secs minus 10, and close_secs_before_end less than wrap_up_secs_before_end when both are set.",
+                    "description": "Web and phone calls only (not realtime). Seconds count from live media start; max_duration_secs stays the hard cap. The *_before_end values must be at most the call's effective max_duration_secs minus 10, and close_secs_before_end less than wrap_up_secs_before_end when both are set. Without timing, or with only user_silence_close_secs, every web and phone call (campaign, incoming and call-back calls included) wraps up and says goodbye before its limit by default: the wrap-up 45 seconds before the end and the close 12 seconds before it (the agent's end-call message, else a short goodbye in the call's language), the close keeps its 12 seconds on any limit of 60 seconds or more and the wrap-up is the same share of a limit under 150 seconds. Such a call ends completed with ended_reason time-limit-close; one the limit still cuts off ends timeout with exceeded-max-duration. Send wrap_up_secs_before_end or close_secs_before_end to use your own schedule instead; nothing of the default is added to it.",
                     "properties": {
                       "close_message": {
                         "description": "Requires close_secs_before_end. {{var}} placeholders are substituted.",
@@ -4270,6 +4270,16 @@
               "pattern": "^(hot|warm|cold|not_interested|not_applicable|unclear)(,(hot|warm|cold|not_interested|not_applicable|unclear))*$",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "call_quality",
+            "required": false,
+            "schema": {
+              "description": "One or more of showcase, good, fair, poor (the call insights' call quality), comma-separated. Only calls whose call insights have a call quality match: genuine calls analysed since 18 December 2026.",
+              "pattern": "^(showcase|good|fair|poor)(,(showcase|good|fair|poor))*$",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4668,6 +4678,16 @@
             "schema": {
               "description": "One or more of hot, warm, cold, not_interested, not_applicable, unclear (the call insights' interest), comma-separated. Only calls whose completed analysis has call insights match.",
               "pattern": "^(hot|warm|cold|not_interested|not_applicable|unclear)(,(hot|warm|cold|not_interested|not_applicable|unclear))*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "call_quality",
+            "required": false,
+            "schema": {
+              "description": "One or more of showcase, good, fair, poor (the call insights' call quality), comma-separated. Only calls whose call insights have a call quality match: genuine calls analysed since 18 December 2026.",
+              "pattern": "^(showcase|good|fair|poor)(,(showcase|good|fair|poor))*$",
               "type": "string"
             }
           },
@@ -7024,6 +7044,16 @@
             "description": "The previous page's `next_cursor`.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
             }
           }
         ],
@@ -13448,8 +13478,8 @@
                       "additionalProperties": false,
                       "properties": {
                         "field": {
-                          "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
-                          "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
+                          "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_quality, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
+                          "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_quality|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
                           "type": "string"
                         },
                         "in": {
@@ -13556,8 +13586,8 @@
                         "additionalProperties": false,
                         "properties": {
                           "field": {
-                            "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
-                            "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
+                            "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_quality, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
+                            "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_quality|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
                             "type": "string"
                           },
                           "in": {
@@ -13745,8 +13775,8 @@
                               "additionalProperties": false,
                               "properties": {
                                 "field": {
-                                  "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
-                                  "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
+                                  "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_quality, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
+                                  "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_quality|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
                                   "type": "string"
                                 },
                                 "in": {
@@ -13918,8 +13948,8 @@
                         "additionalProperties": false,
                         "properties": {
                           "field": {
-                            "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
-                            "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
+                            "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_quality, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
+                            "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_quality|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
                             "type": "string"
                           },
                           "in": {
@@ -14082,8 +14112,8 @@
                       "additionalProperties": false,
                       "properties": {
                         "field": {
-                          "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
-                          "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
+                          "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_quality, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
+                          "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_quality|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
                           "type": "string"
                         },
                         "in": {
@@ -14184,8 +14214,8 @@
                         "additionalProperties": false,
                         "properties": {
                           "field": {
-                            "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
-                            "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
+                            "description": "What to test: analysis.success, analysis.outcome, analysis.data.<result field>, analysis.insights.<insight> (agent_score, ai_reaction, call_quality, call_type, decision_maker, emotion, interest, language, next_action, preferred_language, sentiment, sentiment_trend, sophistication), call.campaign_id, call.direction, call.channel, call.status, call.ended_reason or call.metadata.<key>.",
+                            "pattern": "^(analysis\\.(success|outcome|data(\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}){1,3}|insights\\.(agent_score|ai_reaction|call_quality|call_type|decision_maker|emotion|interest|language|next_action|preferred_language|sentiment|sentiment_trend|sophistication))|call\\.(campaign_id|direction|channel|status|ended_reason|metadata\\.[A-Za-z0-9_][A-Za-z0-9_-]{0,63}))$",
                             "type": "string"
                           },
                           "in": {
@@ -14784,6 +14814,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -14874,6 +14914,11 @@
                     "has_more": {
                       "type": "boolean"
                     },
+                    "limit": {
+                      "description": "Only on a numbered page (offset sent).",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "next_cursor": {
                       "type": [
                         "string",
@@ -14885,6 +14930,20 @@
                         "list"
                       ],
                       "type": "string"
+                    },
+                    "offset": {
+                      "description": "Only on a numbered page (offset sent).",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "total": {
+                      "description": "Only on a numbered page (offset sent).",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "total_capped": {
+                      "description": "Only on a numbered page: true when the list holds more than total.",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -15835,6 +15894,16 @@
               "type": "string"
             },
             "example": "failed"
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -15908,6 +15977,11 @@
                     "has_more": {
                       "type": "boolean"
                     },
+                    "limit": {
+                      "description": "Only on a numbered page (offset sent).",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "next_cursor": {
                       "type": [
                         "string",
@@ -15919,6 +15993,20 @@
                         "list"
                       ],
                       "type": "string"
+                    },
+                    "offset": {
+                      "description": "Only on a numbered page (offset sent).",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "total": {
+                      "description": "Only on a numbered page (offset sent).",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "total_capped": {
+                      "description": "Only on a numbered page: true when the list holds more than total.",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -17292,7 +17380,7 @@
       "patch": {
         "operationId": "update_campaign",
         "summary": "Update a campaign",
-        "description": "Send only the fields you want to change. A draft or paused campaign takes any setting except `agent_id` and `timezone`, which are fixed once it's created. While it's running, only `max_concurrent`, `slots`, `dial_cps`, `agent_revision` and `pause_after_connected` can change, and they take effect straight away. For anything else, pause, edit, then resume.\n\nA campaign keeps the version of its agent it was created with, so a later change to the agent (a new voice, a new prompt) doesn't reach its calls on its own. Send the agent's current `revision` (from `GET /v2/agents/{id}`) as `agent_revision` to move the campaign onto it. A running campaign's next calls use it; calls already in progress finish as they started. It's refused with `agent_inputs_changed` when that version needs variables some waiting contacts don't have.\n\n`pause_after_connected` is the pause rule: the campaign pauses itself, with `pause_reason: connected_limit_reached`, once that many calls have connected (completed, or ran to the max call length; voicemail doesn't count). Turning it on starts the count; changing the number keeps it; `null` removes the rule. Near the limit it rings only as many people as it still needs, and calls in progress always finish.\n\n`\"archived\": true` files a campaign away without touching its status, contacts or report; `false` brings it back. A running campaign can't be archived, and an archived one can't be started until you restore it.",
+        "description": "Send only the fields you want to change. A draft or paused campaign takes any setting except `agent_id` and `timezone`, which are fixed once it's created. While it's running, only `max_concurrent`, `slots`, `dial_cps`, `agent_revision`, `pause_after_connected` and a later `end_date` can change, and they take effect straight away: a later `end_date` keeps it calling into the new days. For anything else (an earlier `end_date` too), pause, edit, then resume.\n\nA campaign keeps the version of its agent it was created with, so a later change to the agent (a new voice, a new prompt) doesn't reach its calls on its own. Send the agent's current `revision` (from `GET /v2/agents/{id}`) as `agent_revision` to move the campaign onto it. A running campaign's next calls use it; calls already in progress finish as they started. It's refused with `agent_inputs_changed` when that version needs variables some waiting contacts don't have.\n\n`pause_after_connected` is the pause rule: the campaign pauses itself, with `pause_reason: connected_limit_reached`, once that many calls have connected (completed, or ran to the max call length; voicemail doesn't count). Turning it on starts the count; changing the number keeps it; `null` removes the rule. Near the limit it rings only as many people as it still needs, and calls in progress always finish.\n\n`\"archived\": true` files a campaign away without touching its status, contacts or report; `false` brings it back. A running campaign can't be archived, and an archived one can't be started until you restore it.",
         "tags": [
           "Campaigns"
         ],
@@ -18293,6 +18381,94 @@
                           "at": "2026-10-12T04:00:03Z",
                           "by": "ritu",
                           "reason": null
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not in this workspace",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Not in this workspace": {
+                    "summary": "404 — not in this workspace",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "no campaign cmp_01K79Q4T6W8XZ2B5D7F9H3JKMN"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/campaigns/{campaign_id}/warnings": {
+      "get": {
+        "operationId": "list_campaign_warnings",
+        "summary": "Get the warnings",
+        "description": "What is about to go wrong with this campaign, while there is still time to fix it. Each warning has a `kind`, a plain `title` and `message`, a short `figure` (`value` and `label`), the `action` that fixes it and the numbers behind it in `facts`.\n\n`wont_finish`: on its last day (or from midday the day before), about `facts.people_left` people will still be waiting when its calling hours end. Fix: a later `end_date` (allowed while it runs) or more `max_concurrent`. `length_cap_cuts`: answered calls are being cut at this campaign's `max_duration_secs` while its agent allows longer. `result_fields_empty`: its agent's latest answered calls leave most of its result fields empty.\n\nWarnings are being rolled out: until they are on for your workspace the list is empty. The same list is in the campaign's Overview, and we email each warning once to the campaign's `notify_emails`.",
+        "tags": [
+          "Campaigns"
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "The campaign's id (`cmp_…`).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cmp_01K79Q4T6W8XZ2B5D7F9H3JKMN"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Will not finish",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Will not finish": {
+                    "summary": "200 — will not finish",
+                    "value": {
+                      "object": "list",
+                      "data": [
+                        {
+                          "object": "campaign_warning",
+                          "id": "cwn_01K7QB2M4P6R8T0V2X4Z6B8D0F",
+                          "kind": "wont_finish",
+                          "campaign_id": "cmp_01K79Q4T6W8XZ2B5D7F9H3JKMN",
+                          "agent_id": null,
+                          "agent_revision": null,
+                          "audience": "everyone",
+                          "since": "2026-10-12T08:40:00Z",
+                          "updated_at": "2026-10-13T09:00:00Z",
+                          "title": "About 2,258 will still be waiting when Diwali leads ends",
+                          "message": "About 2,258 people will still be waiting when Diwali leads ends at 9:00 pm. Add a day or raise calls at once.",
+                          "figure": {
+                            "value": 2258,
+                            "label": "still waiting at the end"
+                          },
+                          "action": {
+                            "kind": "extend",
+                            "label": "Add a day"
+                          },
+                          "facts": {
+                            "campaign_name": "Diwali leads",
+                            "people_left": 2258,
+                            "pending": 4700,
+                            "ends_at": "2026-10-13T15:30:00Z",
+                            "last_day": "2026-10-13",
+                            "timezone": "Asia/Kolkata"
+                          }
                         }
                       ]
                     }
@@ -20938,6 +21114,16 @@
             "description": "next_cursor from the previous page, URL-encoded",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
             }
           }
         ],
@@ -35110,7 +35296,7 @@
         "type": "object"
       },
       "CallInsights": {
-        "description": "The call insights: the same fixed object on every analysed call, whatever the agent's output_schema asks for, from a second post-call request beside the analysis. Present on a completed analysis whose insights request succeeded; absent when analysis is off or skipped (no conversation, not connected), on an uploaded recording's analysis, on calls analysed before insights existed, and when the insights request could not be made or did not succeed (the analysis itself is never held back by it). Every key is present: a value the caller's words did not show is null (or unclear where the field has it), lists are [] when empty, and a value the model gave outside a field's allowed values is returned as null. insights_version beside it names the definition that produced it. The call object carries the same object as its top-level insights. Filter webhook subscriptions on analysis.insights.<field> for the fields with a fixed set of values, and a numbered page of list_calls (and get_call_summary) on interest.",
+        "description": "The call insights: the same fixed object on every analysed call, whatever the agent's output_schema asks for, from a second post-call request beside the analysis. Present on a completed analysis whose insights request succeeded; absent when analysis is off or skipped (no conversation, not connected), on an uploaded recording's analysis, on calls analysed before insights existed, and when the insights request could not be made or did not succeed (the analysis itself is never held back by it). Every key is present: a value the caller's words did not show is null (or unclear where the field has it), lists are [] when empty, and a value the model gave outside a field's allowed values is returned as null. insights_version beside it names the definition that produced it. The call object carries the same object as its top-level insights. Filter webhook subscriptions on analysis.insights.<field> for the fields with a fixed set of values, and a numbered page of list_calls (and get_call_summary) on interest and call_quality.",
         "properties": {
           "agent_issues": {
             "description": "Each clear agent mistake seen in the transcript; empty when there were none.",
@@ -35158,6 +35344,20 @@
           },
           "budget": {
             "description": "The budget, amount or price range the caller stated, in their terms; null if they stated none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "call_quality": {
+            "description": "How good this call was as a conversation, so you can find your best calls and the ones that show problems: showcase (one to play to a prospect: a long, engaged conversation the agent handled well, with a keen caller or one who came for a service), good (a real conversation handled well, at most a small slip), fair (an ordinary call: too short or one-sided to show much, such as a quick no or only yes-or-no answers, or one with slips the caller noticed) or poor (the agent hurt the call: looping, ignoring what the caller said, the wrong language, wrong information, garbled lines, pushing after a no). null when call_type is not genuine. By the platform's own records of the call, a showcase call lasted at least 90 seconds with the caller saying something of substance at least 5 times, an agent_score of 4 or 5 and an interest of hot, warm or not_applicable; a good call lasted at least 45 seconds with 3 such turns and the caller did not turn the offer down (interest not_interested), otherwise it reads fair; a call where the agent spoke a word in a script foreign to the call (such as Russian or Korean) reads poor. Calls analysed before 18 December 2026 have none.",
+            "enum": [
+              "showcase",
+              "good",
+              "fair",
+              "poor",
+              null
+            ],
             "type": [
               "string",
               "null"
@@ -35458,6 +35658,7 @@
           "ai_reaction",
           "agent_score",
           "agent_issues",
+          "call_quality",
           "coaching_tip",
           "key_quote"
         ],
