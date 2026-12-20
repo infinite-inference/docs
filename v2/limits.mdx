@@ -366,7 +366,7 @@ tuned for prompts in the hundreds of tokens, not thousands.
 | :--- | :--- |
 | API request | If there is no response within 30 seconds, treat the request as failed and retry with the same `Idempotency-Key`. |
 | Ring / answer | ~60 seconds. If no media arrives by then, the result is `no_answer`. |
-| Call duration | Ends at `max_duration_secs` with `status: timeout`. |
+| Call duration | The agent wraps up and says goodbye shortly before `max_duration_secs` ([the default goodbye](/v2/web-calls#the-default-goodbye)). A call still running at the cap ends with `status: timeout`. |
 | Browser connect | 5 minutes after the call is created. If no audio connects, the call ends `failed` with `ended_reason: "no-media"` and is not billed. |
 | Flow generation | Typically 15–20 s on Gemini 3.8 Flash, 20–60 s on GPT-6 Sol and 25–35 s on Claude Opus 5.5; up to a minute from example calls. Set a client timeout of a few minutes. |
 | Recording transcription | Typically 5–10 s for a two-minute call, plus the upload. Set a client timeout of a few minutes. |

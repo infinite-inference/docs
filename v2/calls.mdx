@@ -189,7 +189,7 @@ waits up to 2 minutes for it.
 | `no_answer` | ✅ | Rang out, nobody picked up. Free. |
 | `busy` | ✅ | Callee's line was busy. Free. |
 | `failed` | ✅ | Could not connect, or the pipeline errored. Free. |
-| `timeout` | ✅ | Hit `max_duration_secs`. **Billable.** |
+| `timeout` | ✅ | Hit `max_duration_secs` before the agent finished saying goodbye. **Billable.** |
 | `aborted` | ✅ | You cancelled it with [`POST /abort`](#abort-a-call) while it was queued, ringing or mid-conversation. Free in every case. |
 
 Statuses only move forward. A terminal status never changes.
@@ -228,7 +228,7 @@ for control flow; use `ended_reason` for analytics and support.
 | :--- | :--- | :--- |
 | `assistant-ended-call` | `completed` | The agent called `end_call` because its job was done. |
 | `customer-ended-call` | `completed` | The callee hung up. |
-| `exceeded-max-duration` | `timeout` | Hit `max_duration_secs`. |
+| `exceeded-max-duration` | `timeout` | Hit `max_duration_secs` before the agent finished saying goodbye. |
 | `customer-did-not-answer` | `no_answer` | Rang out. |
 | `customer-busy` | `busy` | Line busy. |
 | `voicemail` | `voicemail` | An answering machine answered. Detecting the machine is what sets the status, so this reason and that status always appear together. |
@@ -245,7 +245,7 @@ for control flow; use `ended_reason` for analytics and support.
 | `precall-tool-failed` | `failed` | A pre-call tool with `on_failure: "abort"` failed or ran out of time. Nothing was dialled, and an incoming caller is not answered. Free. |
 | `aborted-by-api` | `aborted` | You called [`POST /abort`](#abort-a-call). An abort produces this reason and no other. |
 | `api-ended-call` | `completed` | You sent a [`close` control](/v2/live-control): the agent said goodbye and the call ended. Billable. |
-| `time-limit-close` | `completed` | The [timing policy](/v2/web-calls#timing-policy) closed the call before its hard cap. Billable. |
+| `time-limit-close` | `completed` | The call neared its `max_duration_secs`, so the agent said goodbye and ended it. Every phone and browser call does this [by default](/v2/web-calls#the-default-goodbye); a [timing policy](/v2/web-calls#timing-policy) sets your own times. Billable. |
 | `user-silence-close` | `completed` | The [timing policy](/v2/web-calls#timing-policy) closed the call after the user stayed silent for `user_silence_close_secs`. Billable. |
 | `assistant-error` | `failed` | A failure on our side, while setting the call up or during it. Not billed. |
 | `transferred` | `completed` | The call ended while a person from your team was on it after a [human takeover](/v2/handoff): the person or the caller hung up, or you ended it with `end`. Billable. |
@@ -302,8 +302,8 @@ POST /v2/calls
 | `call_settings` | object | no | The voice and languages for this call only: `voice_id`, `language` and `secondary_languages`. The agent is not changed. See [call settings](#call-settings). |
 | `webhook_url` | string | no | HTTPS URL for [lifecycle events](/v2/webhooks). Applies to this call only. Signed with your API key's Call webhook secret, or with a destination's secret when the URL is also a [destination](/v2/webhook-subscriptions). See [which webhook secret to use](/v2/webhook-secrets). |
 | `phone_number_id` / `pool_id` | string | no | Phone calls only. Ring from one of your own [phone numbers](/v2/phone-numbers), or from the number a pool picks. Without either, the call uses the agent's `calls_from`, then your default pool, then your own number, and the Mirai shared line only when your workspace has no number that can place calls. See [which number a call comes from](/v2/phone-numbers#which-number-a-call-comes-from). Send one, not both. |
-| `max_duration_secs` | integer | no | Overrides the agent's cap for this call only. |
-| `timing` | object | no | Wrap-up, timed-close and user-silence timers for this call. Phone and browser calls. See [timing policy](/v2/web-calls#timing-policy). |
+| `max_duration_secs` | integer | no | Overrides the agent's cap for this call only. Near the cap the agent wraps up and says goodbye ([the default goodbye](/v2/web-calls#the-default-goodbye)). |
+| `timing` | object | no | Wrap-up, timed-close and user-silence timers for this call. Phone and browser calls. Without it, the call still wraps up and says goodbye before its cap. See [timing policy](/v2/web-calls#timing-policy). |
 | `recording_enabled` | boolean | no | Default `true`. `false` stores no audio for this call: no recording, `recording_available: false`. If your workspace has recording turned off, the default is `false` and `true` is refused with `403 recording_disabled`. |
 | `final_results` | boolean | no | Default `false`. `true` sends one [`call.processed`](/v2/webhooks#final-results) with the finished transcript after the call ends. |
 | `tier` | string | no | `t1` \| `t3` \| `t5`. Defaults to your key's tier, which is your company's plan, so leave it out. Any other tier is refused with `403 contract_unavailable`. Before your company goes live, every call runs at `t5`, whatever you send. See [tiers](/general/tiers#setting-the-tier). |
