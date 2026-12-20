@@ -475,9 +475,10 @@ calls, incoming calls and call-backs.
 - **12 seconds before the cap**, the agent says its end-call message (or, if it
   has none, a short goodbye in the language of the call). The call ends
   `completed` with `ended_reason: "time-limit-close"`.
-- **For a cap under 150 seconds**, both times shrink in proportion, never below
-  10 and 5 seconds. A 2-minute call wraps up 36 seconds and closes 10 seconds
-  before its cap.
+- **For a shorter cap**, the wrap-up comes earlier in proportion (a 2-minute
+  call wraps up 36 seconds before its cap). The close stays 12 seconds before
+  the cap on any call of a minute or more, because a goodbye takes as long on a
+  short call.
 
 To choose your own times, send `wrap_up_secs_before_end` or
 `close_secs_before_end`. Your schedule is then used exactly as sent, with
