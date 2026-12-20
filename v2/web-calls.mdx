@@ -464,12 +464,35 @@ Every field is optional.
 `max_duration_secs` here is the call's effective cap: the value on the request,
 or else the agent's. Set each timer together with its message.
 
+### The default goodbye
+
+You don't need `timing` for a call to end politely. Every phone and browser
+call with a cap wraps up and says goodbye before it: calls you place, campaign
+calls, incoming calls and call-backs.
+
+- **45 seconds before the cap**, the agent is told to stop asking new questions
+  and start wrapping up.
+- **12 seconds before the cap**, the agent says its end-call message (or, if it
+  has none, a short goodbye in the language of the call). The call ends
+  `completed` with `ended_reason: "time-limit-close"`.
+- **For a shorter cap**, the wrap-up comes earlier in proportion (a 2-minute
+  call wraps up 36 seconds before its cap). The close stays 12 seconds before
+  the cap on any call of a minute or more, because a goodbye takes as long on a
+  short call.
+
+To choose your own times, send `wrap_up_secs_before_end` or
+`close_secs_before_end`. Your schedule is then used exactly as sent, with
+nothing from the default added to it. A `timing` with only
+`user_silence_close_secs` keeps the default wrap-up and close. Text chats and
+realtime sessions don't get the default.
+
 How the clock works:
 
 - **It starts when audio goes live**: when the page connects, or when the phone
   is answered. Time spent `queued` does not count.
-- **The hard cap still applies.** If a timed close cannot finish, the call still
-  ends at `max_duration_secs` (`status: timeout`,
+- **The hard cap still applies.** If a timed close cannot finish (the agent was
+  still saying its goodbye when the cap came), the call still ends at
+  `max_duration_secs` (`status: timeout`,
   `ended_reason: "exceeded-max-duration"`).
 - **Only the user resets the silence timer.** The agent's own speech does not
   count as a user response.
@@ -876,9 +899,9 @@ agent's for that call. Per call, you can also set the opening line with
 
 <Accordion title="Can a call last 10 minutes?">
 Yes. Set `max_duration_secs: 600` on the call. The accepted range is on
-[Limits](/v2/limits#payload-and-duration-ceilings). Add a
-[timing policy](#timing-policy) so the agent wraps up and says goodbye before
-the cap.
+[Limits](/v2/limits#payload-and-duration-ceilings). The agent wraps up and says
+goodbye before the cap [by default](#the-default-goodbye). Add a
+[timing policy](#timing-policy) to choose when.
 </Accordion>
 
 <Accordion title="Does a per-call webhook_url affect other calls?">

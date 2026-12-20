@@ -85,7 +85,7 @@ rate.
 | `max_concurrent` | integer | 1–50. How many of this campaign's calls may be live at once. |
 | `retry_count` | integer | 0–5. Retries **after** the first attempt. `0` means one attempt per contact. |
 | `re_attempt_period_secs` | integer | 60–86400. How long a contact waits before it is eligible again. |
-| `max_duration_secs` | integer | 30–1800. Per-call cap. Defaults to the agent's. |
+| `max_duration_secs` | integer | 30–1800. Per-call cap. Defaults to the agent's. Near it the agent wraps up and says goodbye, and the contact is `completed` ([the default goodbye](/v2/web-calls#the-default-goodbye)). |
 | `budget_paise` | integer \| null | Spend cap in **paise**. `null` means no cap. |
 | `spent_paise` | integer | Billed so far, in paise. |
 | `webhook_url` | string | Receives both this campaign's `campaign.*` events and every child call's `call.*` events. |
@@ -181,9 +181,9 @@ way the call list does. The rest exist only inside campaigns.
 | `pending` | | Waiting to be dialled: either never attempted, or waiting out `re_attempt_period_secs`. |
 | `claimed` | | Picked up by the dialler this tick. |
 | `dialing` | | A call has been placed for this contact. |
-| `completed` | ✅ | Connected and finished. **Billed.** |
+| `completed` | ✅ | Connected and finished, including a call the agent closed with a goodbye as it neared `max_duration_secs`. **Billed.** |
 | `voicemail` | ✅ | An answering machine answered. **Billed.** Never retried. |
-| `timeout` | ✅ | Hit `max_duration_secs`. **Billed.** Never retried. |
+| `timeout` | ✅ | Hit `max_duration_secs` before the agent finished saying goodbye. **Billed.** Never retried. |
 | `no_answer` | ✅ | Rang out. Free. Retried while attempts remain. |
 | `busy` | ✅ | Line busy. Free. Retried while attempts remain. |
 | `failed` | ✅ | Did not connect, or our pipeline errored. Free. Retried while attempts remain. |
