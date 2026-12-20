@@ -287,16 +287,20 @@ of 1 or 2 suits most lists. See
 ### Calling back
 
 When someone calls back a number your campaign dialled them from, the agent
-gets the same variables as their campaign call, so it can greet them by name.
-Once they've talked for 20 seconds or more, the campaign stops retrying them.
+gets the same contact variables as their campaign call, so it can greet them by
+name. Once they've talked for 20 seconds or more, the campaign stops retrying
+them.
 
 - It works when the number they call is answered by the campaign's agent, for
-  contacts the campaign called or added in the last 14 days. If the caller is
-  in more than one of them, the campaign that rang them from that number comes
-  first, then the most recent.
+  contacts the campaign called, retried or added in the last 14 days. If the
+  caller is in more than one of them, the campaign that rang them from that
+  number comes first, then the most recent.
 - A contact waiting for a retry becomes `completed`, with `last_status`
   `called_back` and the call-back as its `last_call_id`. A contact being dialled
-  at that moment is left as it is.
+  at that moment, or one the campaign hasn't called yet, keeps its place in
+  line.
+- Like any contact who was reached, they're skipped by your other campaigns
+  that have `skip_called_before` on.
 - The call-back is an incoming call to your number. It's billed as one, and it
   doesn't count in the campaign's calls or spend.
 - If the number is in an [incoming campaign](/v2/incoming-campaigns) that gives
