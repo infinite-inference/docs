@@ -1,0 +1,199 @@
+---
+title: "Run Voice Infra from Claude or ChatGPT"
+sidebarTitle: "Claude and ChatGPT"
+description: "Connect Claude, ChatGPT, Claude Code, Cursor or VS Code to your Voice Infra workspace with one address. It builds voice agents, tests them, runs campaigns, reads the results and talks to our support team."
+---
+
+Add one address to the assistant you already use, and it can do your Voice
+Infra work with you. It builds the agent, tests it on difficult customers,
+calls your phone so you can hear it, plans a campaign, and tells you afterwards
+what people said and what to change.
+
+```text
+https://console.voice.miraiminds.co/mcp
+```
+
+You sign in with your work email. There is no key to copy.
+
+## Connect
+
+<Tabs>
+<Tab title="Claude">
+
+<a className="mm-cta" href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Voice%20Infra&connectorUrl=https%3A%2F%2Fconsole.voice.miraiminds.co%2Fmcp">Connect Claude</a>
+
+1. Claude opens with the name and address filled in. Click **Add**.
+2. Click **Connect**, enter your work email, and type the six-digit code we send you.
+3. Pick the workspace and click **Allow**.
+
+On a Claude Team or Enterprise plan, an owner adds the connector once and
+everyone else signs in to it.
+
+</Tab>
+<Tab title="ChatGPT">
+
+1. Open [ChatGPT's plugins page](https://chatgpt.com/plugins) and add a custom MCP server.
+2. Paste `https://console.voice.miraiminds.co/mcp` and choose OAuth if it asks how to sign in.
+3. Enter your work email and the six-digit code, pick the workspace, and click **Allow**.
+
+If you don't see the custom option, your plan or your company's admin has it
+turned off.
+
+</Tab>
+<Tab title="Claude Code">
+
+```bash
+claude mcp add --transport http voice-infra https://console.voice.miraiminds.co/mcp
+```
+
+Start Claude Code, type `/mcp`, choose **voice-infra** and sign in.
+
+</Tab>
+<Tab title="Cursor">
+
+Add this to `~/.cursor/mcp.json`, then click **Connect** next to voice-infra in Cursor's settings.
+
+```json
+{
+  "mcpServers": {
+    "voice-infra": { "url": "https://console.voice.miraiminds.co/mcp" }
+  }
+}
+```
+
+</Tab>
+<Tab title="VS Code">
+
+Add this to `.vscode/mcp.json` and click **Start** above the server's name.
+
+```json
+{
+  "servers": {
+    "voice-infra": { "type": "http", "url": "https://console.voice.miraiminds.co/mcp" }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+Any other client that supports remote MCP servers with OAuth works too. Your
+console has the same buttons under **Claude & ChatGPT**, along with a list of
+everything that is connected.
+
+## Paste this first
+
+```text
+You're connected to Voice Infra. Be my deployment engineer and get me real results from phone calls today.
+
+1. Look at my workspace first, then ask me only what you still need to know: what my business does, who we call or who calls us, and what a good call ends with.
+2. Build the agent. Test it on difficult customers: busy, suspicious, asks the price first, wrong person, asks if it's a robot. Fix what's weak and show me the opening line and the call flow.
+3. Call my phone so I can hear it.
+4. Plan my first campaign with a small first batch. Show me the people, the hours, the cost and when it finishes. Start only when I say yes.
+5. After the calls, tell me how many people we spoke to, what they said, and the one change that will get more results. Make that change when I agree.
+```
+
+The assistant reads our playbook as it works. It covers how to write an opening
+line, which customers to test on, how large a first batch should be, and how to
+read the results.
+
+## What it can do
+
+| Ask for | For example |
+| :--- | :--- |
+| Agents | "Build an agent that confirms site visits in Hindi." "Make the opening shorter." "Go back to yesterday's version." |
+| Tests | "Try it on someone who's driving." "Call my phone." |
+| Campaigns | "Call these 200 people tomorrow from 10 to 1." "Pause it." |
+| Results | "How did yesterday go?" "Read me the calls where they asked for the price." "What should I change?" |
+| Integrations | "Call every new Facebook lead." "Call people who left a cart on Shopify." "Send each result to our CRM." |
+| Webhooks and tools | "Post every finished call to this URL." "Let the agent look up an order while it talks." |
+| Numbers and verification | "Which numbers do we have?" "What's left in our business verification?" |
+| Workspace | "Create an API key for the website." "Invite Priya as a developer." "Make a workspace for my client." |
+| Help | "This call sounded wrong, ask your team." |
+
+It works through the same [API](/api-reference/introduction) your own code
+uses, with the permissions of the person who signed in.
+
+## It asks before it matters
+
+Anything that rings people, uses credit, or can't be undone comes back to you
+first with what will happen. Nothing runs until you say yes, and a yes covers
+only that one action.
+
+- When you connect, you can choose **Look only**. It can then read everything and change nothing.
+- It can't make a payment or change your card. Add credit yourself on the **Billing** page.
+- It never asks for a password, card, Aadhaar number, or a code for anything other than signing in.
+- Your calls follow the usual rules: 09:00 to 21:00 India time, and never to a number on your [do-not-call list](/v2/dnc). Call people who gave you their number, for the reason they gave it.
+
+<Warning>
+Your assistant's provider receives what it reads for you, including
+transcripts and contact details. Connect an assistant your company is happy to
+share that with.
+</Warning>
+
+## Let your own customer use it
+
+If you run several businesses in [sub-workspaces](/v2/sub-workspaces), each
+customer can connect their own Claude or ChatGPT to theirs. Tell your assistant:
+
+```text
+Give lee@example.com access to the Shop workspace, look only.
+```
+
+They add the same address, sign in with that email, and see that one workspace.
+Your account, billing, keys and other customers stay hidden from them. Use
+**full** instead of **look only** if they should also run campaigns and test
+agents. Only an owner can share a workspace, and can stop at any time.
+
+## Get help
+
+Ask in the same chat. The assistant answers what it can at once, and opens a
+request with our team when something needs a person, with the call or campaign
+already attached. Our reply comes to your email and to the chat.
+
+| Tell it | First reply, 09:00 to 21:00 India time |
+| :--- | :--- |
+| Live calls are affected | within 30 minutes |
+| Something is broken | within 2 hours |
+| A question or billing | within 4 hours |
+
+You can also write to [help@miraiminds.co](mailto:help@miraiminds.co).
+
+## Disconnect
+
+Open **Claude & ChatGPT** in your console and click **Disconnect** next to the
+connection. It stops at once. An owner can disconnect anyone's. Removing a
+person from the company ends theirs too.
+
+## For developers
+
+| | |
+| :--- | :--- |
+| Transport | Streamable HTTP, `POST https://console.voice.miraiminds.co/mcp` |
+| Sign-in | OAuth 2.1 with PKCE (S256). Client ID metadata documents and dynamic registration both work. |
+| Discovery | `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server` |
+| Tokens | Access tokens last an hour. Refresh tokens last 90 days and change on every use. |
+| Limits | 120 tool calls a minute and 10 at once for each connection. Over that, you get `429` with `Retry-After`. |
+| Long work | Drafting and testing return a `job_id` when they take longer than a chat should wait. `check_job` has the answer. |
+
+There are a few guided tools for the usual path and four for everything else.
+`find_actions` searches the whole API in plain words, `describe_action` gives
+its arguments, `read_data` looks and `run_action` changes.
+
+A tool answers with a `status`:
+
+| `status` | Meaning |
+| :--- | :--- |
+| `ok` | Done. |
+| `needs_ok` | Nothing has happened yet. Show the person `details`, and call again with `confirm` after they agree. The code works once, for the same action, for 15 minutes. |
+| `working` | Still running. Call `check_job` with the `job_id`. |
+| `refused` | It didn't happen. `code` and `message` say why. |
+
+### If something doesn't work
+
+| You see | Do this |
+| :--- | :--- |
+| "This connection has ended" | Connect again. It was ended in the console, or not used for 90 days. |
+| `read_only` | You chose **Look only**. Connect again and choose full access. |
+| `workspace_not_found` | The connection covers one workspace and its sub-workspaces. Connect again and pick the other one. |
+| No sign-in code | Check spam, then ask for another after a minute. Use the email you sign in to the console with. |
