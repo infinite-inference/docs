@@ -63,7 +63,7 @@
     },
     {
       "name": "Transcriptions",
-      "description": "Turn a recorded call (or any recording) into a transcript with speakers and timestamps. Hindi, English, Gujarati and mixed speech are written the way they were spoken, never translated. ₹18 per hour of audio; failed and degraded jobs are free."
+      "description": "Turn a recorded call (or any recording) into a transcript with speakers and timestamps. Hindi, English, Gujarati and mixed speech are written the way they were spoken, never translated. ₹15 per hour of audio; failed and degraded jobs are free."
     },
     {
       "name": "Speech to text",
@@ -38741,7 +38741,7 @@
             "type": "integer"
           },
           "cost": {
-            "description": "Billing: pending until the job finishes; then charged once (₹18 per hour of audio, rounded up to a paisa) or free (degraded or failed). amount_inr is the job's charge at the rate frozen when it was accepted; the wallet transaction (kind transcription, reference = the job id) records what the balance moved.",
+            "description": "Billing: pending until the job finishes; then charged once (₹15 per hour of audio, rounded up to a paisa) or free (degraded or failed). amount_inr is the job's charge at the rate frozen when it was accepted; the wallet transaction (kind transcription, reference = the job id) records what the balance moved.",
             "properties": {
               "amount_inr": {
                 "minimum": 0,
