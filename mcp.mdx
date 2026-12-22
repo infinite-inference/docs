@@ -13,7 +13,8 @@ what people said and what to change.
 https://console.voice.miraiminds.co/mcp
 ```
 
-You sign in with your work email. There is no key to copy.
+You sign in with the email you use for the console. There is no key to copy. A
+new email gets its own empty sandbox to try things in.
 
 ## Connect
 
@@ -32,12 +33,15 @@ everyone else signs in to it.
 </Tab>
 <Tab title="ChatGPT">
 
-1. Open [ChatGPT's plugins page](https://chatgpt.com/plugins) and add a custom MCP server.
-2. Paste `https://console.voice.miraiminds.co/mcp` and choose OAuth if it asks how to sign in.
-3. Enter your work email and the six-digit code, pick the workspace, and click **Allow**.
+1. Open [ChatGPT's plugins page](https://chatgpt.com/plugins), press **+** and choose **Add custom MCP server**.
+2. Name it Voice Infra, paste `https://console.voice.miraiminds.co/mcp` and choose **OAuth**.
+3. Tick the box to continue, click **Create as a plugin**, then install it.
+4. Enter your work email and the six-digit code, pick the workspace, and click **Allow**.
+5. Start a new chat, type **@** and pick Voice Infra.
 
-If you don't see the custom option, your plan or your company's admin has it
-turned off.
+ChatGPT offers this on its Business, Enterprise and Edu plans, on the web. An
+admin or owner may need to add it for your company. On another plan, use
+Claude: its free plan works too.
 
 </Tab>
 <Tab title="Claude Code">
@@ -77,7 +81,7 @@ Add this to `.vscode/mcp.json` and click **Start** above the server's name.
 </Tab>
 </Tabs>
 
-Any other client that supports remote MCP servers with OAuth works too. Your
+Windsurf and most other apps that connect to remote MCP servers work too. Your
 console has the same buttons under **Claude & ChatGPT**, along with a list of
 everything that is connected.
 
@@ -105,7 +109,7 @@ read the results.
 | Tests | "Try it on someone who's driving." "Call my phone." |
 | Campaigns | "Call these 200 people tomorrow from 10 to 1." "Pause it." |
 | Results | "How did yesterday go?" "Read me the calls where they asked for the price." "What should I change?" |
-| Integrations | "Call every new Facebook lead." "Call people who left a cart on Shopify." "Send each result to our CRM." |
+| Integrations | "Call every new Facebook lead" (connect your Page in the console first). "Call people who left a cart on Shopify." "Send each result to our CRM." |
 | Webhooks and tools | "Post every finished call to this URL." "Let the agent look up an order while it talks." |
 | Numbers and verification | "Which numbers do we have?" "What's left in our business verification?" |
 | Workspace | "Create an API key for the website." "Invite Priya as a developer." "Make a workspace for my client." |
@@ -116,13 +120,19 @@ uses, with the permissions of the person who signed in.
 
 ## It asks before it matters
 
-Anything that rings people, uses credit, or can't be undone comes back to you
-first with what will happen. Nothing runs until you say yes, and a yes covers
-only that one action.
+When something would ring people, use credit, send call results to a new
+address, or can't be undone, we answer your assistant with what will happen and
+hold it. The assistant shows you that and carries on when you say yes. Starting
+a campaign is agreed for the people, hours, pace and agent you were shown. If
+any of those change, it asks again.
 
-- When you connect, you can choose **Look only**. It can then read everything and change nothing.
+Your assistant also has its own approval step for each tool. Keep it on for
+Voice Infra. We can see that your assistant confirmed, and it is the one that
+hears you say yes.
+
+- When you connect, you can choose **Look only**. It can then read your workspace and ask our team for help, and can't change anything else.
 - It can't make a payment or change your card. Add credit yourself on the **Billing** page.
-- It never asks for a password, card, Aadhaar number, or a code for anything other than signing in.
+- We tell it never to ask for a password, a card or an Aadhaar number. If it does, don't answer. The code we email you goes on our sign-in page only, never in a chat.
 - Your calls follow the usual rules: 09:00 to 21:00 India time, and never to a number on your [do-not-call list](/v2/dnc). Call people who gave you their number, for the reason they gave it.
 
 <Warning>
@@ -141,7 +151,7 @@ Give lee@example.com access to the Shop workspace, look only.
 ```
 
 They add the same address, sign in with that email, and see that one workspace.
-Your account, billing, keys and other customers stay hidden from them. Use
+Your prices, balance, keys and other customers stay hidden from them. Use
 **full** instead of **look only** if they should also run campaigns and test
 agents. Only an owner can share a workspace, and can stop at any time.
 
@@ -149,7 +159,8 @@ agents. Only an owner can share a workspace, and can stop at any time.
 
 Ask in the same chat. The assistant answers what it can at once, and opens a
 request with our team when something needs a person, with the call or campaign
-already attached. Our reply comes to your email and to the chat.
+already attached. Our reply comes to your email. Ask "any reply from support?"
+to read it in the chat.
 
 | Tell it | First reply, 09:00 to 21:00 India time |
 | :--- | :--- |
@@ -165,6 +176,9 @@ Open **Claude & ChatGPT** in your console and click **Disconnect** next to the
 connection. It stops at once. An owner can disconnect anyone's. Removing a
 person from the company ends theirs too.
 
+What the assistant made for you stays: agents, campaigns, API keys, webhooks and
+people it invited. Remove the ones you don't want in the console.
+
 ## For developers
 
 | | |
@@ -173,10 +187,10 @@ person from the company ends theirs too.
 | Sign-in | OAuth 2.1 with PKCE (S256). Client ID metadata documents and dynamic registration both work. |
 | Discovery | `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server` |
 | Tokens | Access tokens last an hour. Refresh tokens last 90 days and change on every use. |
-| Limits | 120 tool calls a minute and 10 at once for each connection. Over that, you get `429` with `Retry-After`. |
+| Limits | 120 requests a minute for each connection. Over that, you get `429` with `Retry-After`. |
 | Long work | Drafting and testing return a `job_id` when they take longer than a chat should wait. `check_job` has the answer. |
 
-There are a few guided tools for the usual path and four for everything else.
+There are 25 guided tools for the usual path and four for everything else.
 `find_actions` searches the whole API in plain words, `describe_action` gives
 its arguments, `read_data` looks and `run_action` changes.
 
@@ -185,7 +199,7 @@ A tool answers with a `status`:
 | `status` | Meaning |
 | :--- | :--- |
 | `ok` | Done. |
-| `needs_ok` | Nothing has happened yet. Show the person `details`, and call again with `confirm` after they agree. The code works once, for the same action, for 15 minutes. |
+| `needs_ok` | Nothing has happened yet. Show the person `details`, and call again with `confirm` after they agree. The code works once, within 15 minutes, for the same action with the same details. |
 | `working` | Still running. Call `check_job` with the `job_id`. |
 | `refused` | It didn't happen. `code` and `message` say why. |
 
