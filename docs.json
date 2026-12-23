@@ -51,7 +51,7 @@
             "group": "Start here",
             "pages": [
               "index",
-              "mcp",
+              "connect-claude-chatgpt",
               "v2/start-building",
               "v2/quickstart",
               "v2/go-live",
