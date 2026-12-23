@@ -210,7 +210,8 @@ curl --fail-with-body -X POST "$MIRAI_API_BASE/v2/knowledge-bases/$MIRAI_KB_ID/s
 ```
 
 `query` is 1 to 500 characters, in any language. `top_k` is 1 to 20, default
-5. The answer lists the passages an agent would read, best first. Each hit has
+5. The answer lists the passages an agent would read, whole and best first. When
+they are long you get fewer than `top_k`, as on a call. Each hit has
 at least `text`, `title`, `source_id` and `score`. `ms` breaks down how long
 the search took in milliseconds (`embed`, `dense`, `lexical`, `rerank` and
 `total`). `understood_as` is the question the search took from the words, or
@@ -271,7 +272,7 @@ curl --fail-with-body -X PATCH "$MIRAI_API_BASE/v2/agents/$MIRAI_AGENT_ID" \
 | --- | --- | --- |
 | `base_ids` | `[]` | Up to 5 knowledge base ids from this workspace. An id that does not exist is a `400` naming its position. |
 | `mode` | `auto` | `auto`, `always_retrieve` or `off`. See [Modes](#modes). |
-| `max_chunks` | `5` | Passages the agent reads per turn, 1 to 6. |
+| `max_chunks` | `5` | The most passages the agent reads per turn, 1 to 6. Each is read whole. See [Passages per answer](#passages-per-answer). |
 | `min_score` | `null` | Relevance cut-off from 0 to 1. `null` uses a threshold Mira sets for each knowledge base. Leave it unset unless you have a reason. |
 
 The block is part of the agent, so each change makes a new
@@ -335,13 +336,30 @@ instead.
 | **Always search** | `always_retrieve` | Searches on every caller turn, whatever the size. |
 | **Off** | `off` | Keeps the knowledge bases attached but doesn't use them on calls. Use it to switch knowledge off for a while without losing the setup. |
 
-**Passages per answer** (`max_chunks`) is how many passages the agent reads
+### Passages per answer
+
+**Passages per answer** (`max_chunks`) is the most passages the agent reads
 before it answers. Raise it when answers need facts from several places. Lower
 it when the agent pulls in unrelated detail.
 
+The agent reads every passage whole, best match first. All of them together
+can be about 4,800 characters of English, or 3,600 of Hindi and other Indian
+scripts. A passage that no longer fits is left out, never shortened. So with
+long passages the agent may read fewer than the number you set.
+
+### Between the steps of an answer
+
+When the caller only goes along ("हाँ ठीक है", "ok", "हो गया", "what next?"),
+the agent keeps the passages from the last question. It can explain a setup one
+step at a time and still have every step in front of it. Any other caller turn
+is searched again, and the old passages go, even when the new search finds
+nothing.
+
+### When nothing is found
+
 If a search finds nothing relevant, the agent gets no passages for that turn
-and is told to say it will check. A call never waits on knowledge. If a lookup
-cannot finish in time, the agent answers that turn without it.
+and is told to say it will check. A call never waits long on knowledge. If a
+lookup cannot finish in time, the agent answers that turn without it.
 
 ## What not to put in a knowledge base
 
@@ -400,7 +418,8 @@ hours later, so calls already running can finish.
 ## Tips for good answers
 
 - Add FAQ pairs for the ten or twenty questions callers ask most. An FAQ
-  answer is never split, so the agent reads all of it.
+  answer is one passage, never split, so when the agent reads it, it reads all
+  of it. Put all the steps of a how-to in one answer.
 - Keep each fact in one place. If your delivery page says 3 to 5 days and your
   FAQ page says 7 days, the agent may read either one. Fix the contradiction in
   your content, or leave the outdated page out with `exclude`.
