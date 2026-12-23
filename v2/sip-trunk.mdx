@@ -19,6 +19,12 @@ under **Calls come from** for a campaign or an agent.
 | Where | Console **Phone numbers**, or [the API](#set-it-up-through-the-api) |
 | Numbers | Indian +91, over UDP or TCP |
 
+<Tip>
+Is your number on **Telnyx**? Don't set up a trunk by hand. [Connect your
+Telnyx account](#connect-your-telnyx-account) with one API key instead. Numbers
+from any country work that way.
+</Tip>
+
 ## What you need
 
 - A SIP trunk from a carrier, with one or more Indian numbers on it.
@@ -39,7 +45,8 @@ under **Calls come from** for a campaign or an agent.
 | Transferring a call to your carrier | Yes, with [SIP REFER](#transfer-calls-with-sip-refer) (blind transfer), once you turn it on for the trunk: your carrier connects the caller to another number or SIP address, and the agent leaves the call. |
 
 Not supported yet: encrypted calls (TLS and SRTP), registering with your
-carrier (SIP REGISTER), keypad tones (DTMF relay), and numbers outside India.
+carrier (SIP REGISTER), keypad tones (DTMF relay), and numbers outside India
+(except from a [Telnyx account](#connect-your-telnyx-account) you connect).
 If your carrier insists on one of these, the trunk won't work with Mirai yet.
 
 ## Step 1: Connect the trunk
@@ -374,6 +381,11 @@ Then connect the trunk in Mirai and choose **VoiceLink**:
 | **Dial prefix** | The Tech Prefix from your VoiceLink panel |
 | **Your carrier's IP addresses** | `160.30.71.108`, `160.30.71.111`, `160.30.71.112`, `160.30.71.113` |
 
+### Telnyx
+
+Connect the [Telnyx account](#connect-your-telnyx-account) itself. A trunk set
+up by hand takes Indian numbers only.
+
 ### Other carriers
 
 Choose **Other** and ask your carrier for:
@@ -386,6 +398,78 @@ Choose **Other** and ask your carrier for:
 Send them the values from **Point your trunk at us**. Check that they can use
 G.711 (PCMU or PCMA) without encryption, and that they don't need us to
 register with them.
+
+## Connect your Telnyx account
+
+You paste one API key. We set up the SIP side in your Telnyx account, and you
+pick the number your agent answers. The number can be from any country: your
+account's own number list shows that it's yours.
+
+1. In the [Telnyx portal](https://portal.telnyx.com/), open **API Keys** and
+   make a key just for Mirai.
+2. In the console, open **Phone numbers**, click **Get a number** and choose
+   **Telnyx**.
+3. Paste the key and click **Connect Telnyx**. The key is encrypted and never
+   shown again.
+4. Find your number and click **Use this number**. If a Telnyx connection or
+   app gets its calls today, we name it and ask first, because it stops getting
+   them.
+5. Under **Who answers**, choose the agent.
+6. Call the number from any phone. Then click **Call my phone** on the Telnyx
+   card to test a call out.
+
+Telnyx keeps billing you for the number and its minutes. We bill your agents'
+minutes.
+
+**What we add in Telnyx.** One SIP connection and one outbound voice profile,
+both named `Mirai Voice` and an id. We don't touch your other connections, or
+any number you haven't picked.
+
+**Countries you call.** Calls from a Telnyx number can ring the United States,
+Canada and India at first, plus the number's own country. To add one, open
+**Phone numbers → Accounts**, click **Countries** on the Telnyx card, choose it
+and save. For many countries Telnyx first asks for Level 2 verification of your
+account. You request it in the Telnyx portal under **Account Settings →
+Verifications**.
+
+**Removing it.** Click **Remove** on the number, and it goes back to the Telnyx
+connection it was on before. Click **Remove** on the account, and what we added
+in Telnyx is deleted.
+
+A workspace connects one Telnyx account, and a Telnyx account belongs to one
+workspace. [Campaigns](/v2/campaigns), pools and [live human
+takeover](/v2/handoff) call Indian numbers only, from every kind of number.
+
+Through the API, send the key to the same endpoint as a trunk, then add a
+number from the account. `VOICE_BASE_URL` and `VOICE_API_KEY` are as
+[below](#set-it-up-through-the-api):
+
+```bash
+TELNYX=$(jq -n --arg key "$TELNYX_API_KEY" \
+  '{provider: "telnyx", telnyx: {api_key: $key, countries: ["US", "CA", "IN"]}}' |
+  curl --fail-with-body -sS "$VOICE_BASE_URL/v2/telephony/connections" \
+    -H "Authorization: Bearer $VOICE_API_KEY" \
+    -H 'Content-Type: application/json' --data-binary @-)
+CONNECTION_ID=$(jq -er '.id' <<< "$TELNYX")
+
+curl --fail-with-body -sS "$VOICE_BASE_URL/v2/telephony/connections/$CONNECTION_ID/numbers" \
+  -H "Authorization: Bearer $VOICE_API_KEY" | jq '.data[] | {number, in_use_by}'
+
+jq -n --arg c "$CONNECTION_ID" '{connection_id: $c, number: "+16465550123", replace_existing: false}' |
+  curl --fail-with-body -sS "$VOICE_BASE_URL/v2/phone-numbers" \
+    -H "Authorization: Bearer $VOICE_API_KEY" \
+    -H 'Content-Type: application/json' --data-binary @-
+```
+
+| Status | `error.code` | When |
+| :--- | :--- | :--- |
+| `409` | `number_in_use` | Another Telnyx connection or app, named in `in_use_by`, gets the number's calls. Send `replace_existing: true` to move it. |
+| `400` | `country_blocked` | The call is to a country that isn't on the account's list. |
+| `422` | `telnyx_credentials` | Telnyx doesn't accept the key. Send a new one the same way you connected. |
+| `422` | `telnyx_permission` | The key may not make the change, or Telnyx wants your account verified first. |
+| `409` | `telnyx_address_in_use` | Another connection in your Telnyx account already points at Mirai. The message says what to change there. |
+| `409` | `not_ready` | Telnyx hasn't confirmed the last change to the number. We check again and finish it. Try again in 10 minutes. |
+| `503` | `telephony_unavailable` | Telnyx didn't answer. Try again in a minute. |
 
 ## Troubleshooting
 
