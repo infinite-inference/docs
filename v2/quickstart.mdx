@@ -319,15 +319,15 @@ The final event for a connected call:
       "started_at": "2026-07-26T09:15:02Z",
       "ended_at": "2026-07-26T09:16:38Z",
       "duration_secs": 96,
-      "cost": { "amount_inr": 8.34, "per_min_inr": 5, "billing_block_secs": 10 }
+      "cost": { "amount_inr": 1.67, "per_min_inr": 1, "billing_block_secs": 10 }
     },
-    "wallet": { "balance_inr": 191.66 }
+    "wallet": { "balance_inr": 198.33 }
   }
 }
 ```
 
-96 seconds is billed as 10 blocks of 10 seconds. On T5 that is ₹8.34, which
-leaves ₹191.66 of the starting ₹200.
+96 seconds is billed as 10 blocks of 10 seconds. At the
+sandbox's ₹1 a minute that is ₹1.67, which leaves ₹198.33 of the starting ₹200.
 [Blocks are whole and rounded up](/general/tiers#metering), with a one-block
 minimum.
 </Step>
@@ -352,7 +352,7 @@ minimum.
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | `401 unauthorized` | Missing `Bearer ` prefix, or a copy-paste with a newline | Re-copy the key; check `Authorization: Bearer sk_live_…` |
-| `402 insufficient_balance` | Wallet cannot cover one minute at your tier (₹5 on T5) | See [Out of credit](#out-of-credit) below |
+| `402 insufficient_balance` | Wallet cannot cover one minute at your rate (₹1 in the sandbox) | See [Out of credit](#out-of-credit) below |
 | `403 access_expired` | Your sandbox has ended | [Go live](/v2/go-live) to keep using the API |
 | `403 production_workspace_required` | A sandbox key sent to `prod.voice` | Use the sandbox URL, or [go live](/v2/go-live) first |
 | `400 invalid_request` on `voice_id` | The voice is not in the catalogue | Use `ankit`, `anjali`, `ami`, `ashu`, `neha`, `shruti`, `sameer`, `munshi` or `tanvi`, which work on every tier; see [Voices](/v2/voices) |
