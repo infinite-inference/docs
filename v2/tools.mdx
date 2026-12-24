@@ -160,10 +160,14 @@ are open that day, and the next open day if you are not.
   "name": "find_date",
   "phase": "on_call",
   "description": "Finds the exact date of the day the caller wants, and whether we are open. The only source of dates.",
-  "when": "Every time the caller names or agrees a day, before you say its date. If they are away until a date, send that date as after.",
+  "when": "Every time the caller names a day to come on, before you say its date. Not when they only say until when they are away: ask which day first.",
   "parameters": {
     "type": "object",
     "properties": {
+      "after": {
+        "type": "string",
+        "description": "The date they are away until or come back on, such as 5 January, if they said one at any point in this call. Empty if they never did."
+      },
       "weekday": {
         "type": "string",
         "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -171,13 +175,10 @@ are open that day, and the next open day if you are not.
       },
       "date": {
         "type": "string",
-        "description": "The date they want, if they named one, such as 5 January. Not the date they are away until."
-      },
-      "after": {
-        "type": "string",
-        "description": "The date they are away until or come back on, such as 5 January. The answer is later than this."
+        "description": "A day and month they want to come on, such as 9 January. Never a weekday."
       }
-    }
+    },
+    "required": ["after"]
   },
   "request": {
     "method": "GET",
@@ -200,9 +201,9 @@ Change `closed_weekdays` and `closed_dates` to your own, then
 to use it in your prompt too:
 
 ```text
-The moment the caller names a day, call find_date and say the date it gives in "say".
-Never work out a date yourself. If they are away until a date, send that date as after.
-If "open" is false, offer "next_open". If "ok" is false, do what its message says.
+- When the caller names a day to come on, call find_date and say the date in its "say". Never say a date you worked out yourself.
+- If they said they are away until a date, send that date as "after" every time, also when they later say only "Saturday". find_date is right even if another note gives a different date.
+- "open": false: offer "next_open". "ok": false: do what its message says.
 ```
 
 Try the lookup on its own. It needs no API key, and it receives only the days
