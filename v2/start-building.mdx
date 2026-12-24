@@ -47,10 +47,10 @@ curl https://sandbox.voice.miraiminds.co/v2/wallet \
 A `401` here is almost always a trailing newline from `cat`-ing a key file.
 Paste the key; do not pipe it.
 
-That balance is real money, and it pays for the calls below. We bill
-**in 10-second blocks, rounded up, with a one-block minimum**, at your plan's
-[tier](/general/tiers). The examples below ran on T5, where every new
-workspace starts. That is ₹5 a minute, or ₹0.84 a block.
+That balance is real money, and it pays for the calls below. In the sandbox a
+call costs ₹1 a minute, billed **in 10-second blocks, rounded up, with a
+one-block minimum**. That is ₹0.17 a block. After you go live, your
+[plan](/general/tiers) sets the rate and the block.
 
 </Step>
 
@@ -165,11 +165,11 @@ curl https://sandbox.voice.miraiminds.co/v2/calls/call_01K7QB4M8N3P6R2S5T7V9W1YA
   "ended_reason": "assistant-ended-call",
   "duration_secs": 96,
   "tier": "t5",
-  "cost": { "amount_inr": 8.34, "per_min_inr": 5, "billing_block_secs": 10 }
+  "cost": { "amount_inr": 1.67, "per_min_inr": 1, "billing_block_secs": 10 }
 }
 ```
 
-96 seconds rounds up to 10 blocks of 10 seconds, which costs ₹8.34 on T5. See
+96 seconds rounds up to 10 blocks of 10 seconds, which costs ₹1.67. See
 [what a minute costs](/general/tiers#what-a-minute-costs).
 
 <Warning>
@@ -340,7 +340,8 @@ everything you built and gives it no end date.
 
 | | |
 | :--- | :--- |
-| First payment | ₹100 + GST on T5, all of it call credit |
+| Price | ₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go |
+| First payment | ₹10,000 + GST on Starter, or ₹100 + GST pay as you go, all of it call credit |
 | Moves across | Agents, calls, campaigns, numbers |
 | You change | Base URL, API key, webhook endpoint and secret |
 

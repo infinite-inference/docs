@@ -1,32 +1,48 @@
 ---
 title: "Pricing, billing and tiers"
 sidebarTitle: "Billing & tiers"
-description: "Voice agents cost ₹5 a minute to start and ₹1.50 a minute all-in at volume. The plans, 10-second billing and your wallet."
+description: "Voice agents cost ₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go. The plans, how a call is billed and your wallet."
 ---
 
 import OutOfCredit from "/snippets/out-of-credit.mdx";
 
-{/* Hand-written glance table: keep in step with agents.* in mirai-voice
-    console/static/pricing.json. All-in on our line is rate_inr, plus
-    telco_rate_inr and insights_rate_inr where a plan charges them. */}
+{/* Hand-written glance table. Starter is not in mirai-voice
+    console/static/pricing.json: keep it in step with hq canon price.starter and
+    mirai-conductor internal/billing/fixed_plans.go (FixedPlanStarter). Keep
+    T5, T3 and T1 in step with agents.* in pricing.json. */}
 
-| Plan | Per minute | All-in on our line | Commitment |
+**₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go.**
+
+| Plan | Per minute | Each month | Calls billed in |
 | :--- | :--- | :--- | :--- |
-| T5 | ₹5 | ₹5 | None |
-| T3 | ₹3 | ₹3 | ₹75,000 a month |
-| T1 | ₹1 | ₹1.50 | ₹1,50,000 a month |
+| Starter | ₹1 | ₹10,000 for 10,000 minutes | Full minutes |
+| T5, pay as you go | ₹5 | No minimum | 10-second blocks |
+| T3 | ₹3 | ₹75,000 | 10-second blocks |
+| T1 | ₹1, plus ₹0.30 for our phone line and ₹0.20 for call insights | ₹1,50,000 | 10-second blocks |
 
-All-in on our line is the voice AI, our phone line and call insights. T5 and
-T3 include both; on T1 the line adds ₹0.30 and insights ₹0.20 a minute. Your
-own telco, WhatsApp and browser calls carry no line charge. Calls are billed in
-10-second blocks. Prices exclude GST.
+Starter, T5 and T3 include our phone line and call insights, and Starter
+includes one phone number. Your own telco, WhatsApp and browser calls carry no
+line charge. Prices exclude GST.
 
 <a className="mm-cta" href="https://sandbox.voice.miraiminds.co/#/live">Go live in the console</a> [Price for performance against Sarvam](https://voice.miraiminds.co/guides/ai-voice-agent-pricing-india#performance)
 
-Every company starts on T5. Going live costs ₹100 to start, plus GST (₹118),
-and all ₹100 is call credit. [Go live](/v2/go-live) has the steps.
+Pay as you go costs ₹100 to start, plus GST (₹118), and all ₹100 is call
+credit. Starter costs less than pay as you go past 2,000 minutes a month.
+[Go live](/v2/go-live) has the steps.
 
-<Accordion title="Every plan in detail">
+## Starter
+
+₹10,000 a month plus GST (₹11,800) for 10,000 minutes, so ₹1 a minute.
+
+| | |
+| :--- | :--- |
+| Included | Our phone line, call insights and one phone number |
+| Billing | Every started minute is billed in full: a 35-second call is one minute, an 80-second call is two |
+| Past 10,000 minutes | ₹1 a minute, from your wallet |
+| Unused minutes | Carry over to the next month |
+| After the first month | Renews by autopay |
+
+<Accordion title="T5, T3 and T1 in detail">
 
 {/* pricing:agents:start */}
 
@@ -62,29 +78,37 @@ recordings, or both.
 A company is on one plan, and every call it makes is billed at that plan's
 rate.
 
-- **Start today on T5.** [Go live](/v2/go-live) in the console: ₹100 to
-  start, plus GST, and all ₹100 is call credit. No monthly commitment.
-- **Or commit for a lower rate.** Choose T3 (₹75,000 a month) or T1
-  (₹1,50,000 a month) when you go live.
-- **Move up any time.** On T5 or T3, open
+- **Start on Starter.** [Go live](/v2/go-live) in the console and choose
+  Starter: ₹10,000 a month plus GST for 10,000 minutes at ₹1 a minute.
+- **Or pay as you go on T5.** ₹100 to start, plus GST, and all ₹100 is call
+  credit. ₹5 a minute, with no monthly commitment.
+- **Many very short calls?** T3 (₹75,000 a month) and T1 (₹1,50,000 a month)
+  bill in 10-second blocks, so they can cost less than Starter when most of
+  your calls end within seconds.
+- **Move up any time.** Open
   [Billing](https://console.voice.miraiminds.co/#/billing) and pay the new
   plan's first month. The lower rate starts when you pay. If a bank mandate
   pays your months, write to
   [help@miraiminds.co](mailto:help@miraiminds.co?subject=Change%20my%20plan)
   to move up.
-- **Unused commitment rolls over.** Each month the commitment is credited to
+- **Unused minutes and commitment roll over.** On Starter, unused minutes carry
+  over to the next month. On T3 and T1, each month the commitment is credited to
   your wallet, and your calls draw on it. Anything unused rolls over and never
   expires. Extra top-up credit carries forward too. Promotional credit does not
   count towards the commitment. Existing agreements keep their recorded terms.
 - **Top up at the same rate.** Credit you add is spent at your plan's rate.
 
-Prices exclude GST. Calls are billed in 10-second blocks.
+Prices exclude GST.
 
 ## What a minute costs
 
-Billing is **pro-rated in 10-second blocks, rounded up, with a one-block
-minimum.** Rates are quoted per minute; the billing unit is a sixth of one. A
-part-block is a whole block, and nothing smaller than 10 seconds is billed.
+**On Starter, every started minute is billed in full.** A 35-second call is one
+minute, ₹1. A 61-second call is two minutes, ₹2.
+
+**On T5, T3 and T1, billing is pro-rated in 10-second blocks, rounded up, with
+a one-block minimum.** Rates are quoted per minute; the billing unit is a sixth
+of one. A part-block is a whole block, and nothing smaller than 10 seconds is
+billed.
 
 {/* pricing:blocks:start */}
 
@@ -104,20 +128,21 @@ Every tier: All models and features. Single-prompt and node-based agents. Bring 
 ### Metering
 
 `duration_secs` on the [call object](/v2/calls#the-call-object) is the true
-media duration in seconds. Voice AI and T1 insights round it **up** to the
-next 10 seconds, with a one-block minimum. T1 Mirai phone calling uses the same
-10-second blocks. If your existing agreement has its own provider rates, that
-provider's billing block applies instead. Voice AI and insights are added
-together, then rounded to the paisa. The phone calling charge is rounded on its
-own and added to the total. A call that never connected costs nothing; see the
-table below.
+media duration in seconds. Starter rounds it **up** to the next 60 seconds. On
+T5, T3 and T1, voice AI and T1 insights round it **up** to the next 10 seconds,
+with a one-block minimum. T1 Mirai phone calling uses the same 10-second blocks.
+If your existing agreement has its own provider rates, that provider's billing
+block applies instead. Voice AI and insights are added together, then rounded to
+the paisa. The phone calling charge is rounded on its own and added to the
+total. A call that never connected costs nothing; see the table below.
 
 ```python
-def cost_paise(duration_secs: int, rate_paise_per_min: int) -> int:
-    billed_secs = max(1, -(-duration_secs // 10)) * 10  # whole 10-second blocks
-    return -(-billed_secs * rate_paise_per_min // 60)    # rounded up to the paisa
+def cost_paise(duration_secs: int, rate_paise_per_min: int, block_secs: int = 10) -> int:
+    billed_secs = max(1, -(-duration_secs // block_secs)) * block_secs  # whole blocks
+    return -(-billed_secs * rate_paise_per_min // 60)  # rounded up to the paisa
 
-cost_paise(96, 300)  # 100 billed seconds on T3 -> 500 paise, ₹5.00
+cost_paise(96, 100, block_secs=60)  # 2 full minutes on Starter -> 200 paise, ₹2.00
+cost_paise(96, 500)                 # 100 billed seconds on T5 -> 834 paise, ₹8.34
 ```
 
 You never have to work this out yourself. `cost.amount_inr` on the
@@ -143,16 +168,25 @@ our own pipeline broke is not.
 
 ### Forecasting a month
 
-Take your answer rate and your mean answered-call duration. Round each answered
-call up to a whole 10 seconds first, then multiply. The rounding is small, but
-it never cancels out, so averaging the seconds first will under-forecast
-slightly.
+Take your answer rate and your answered-call durations. Round each answered
+call up to its plan's block first, then multiply. The rounding never cancels
+out, so averaging the seconds first will under-forecast.
 
 ```text
-monthly ₹ = answered_calls × mean(ceil(secs / 10)) × rate / 6
+Starter      monthly ₹ = the larger of 10,000 and answered_calls × mean(ceil(secs / 60))
+T5, T3, T1   monthly ₹ = answered_calls × mean(ceil(secs / 10)) × rate / 6
 ```
 
-A campaign of 50,000 dials at a 35% answer rate and 80 seconds mean talk time:
+A campaign of 50,000 dials at a 35% answer rate, where each answered call lasts
+80 seconds:
+
+```text
+50,000 × 0.35 = 17,500 answered
+80 seconds -> 2 full minutes each on Starter
+Starter: 35,000 minutes, ₹35,000 with the phone line and insights included
+```
+
+The same campaign on the other plans:
 
 {/* pricing:forecast:start */}
 
@@ -170,9 +204,10 @@ These are base voice usage charges, before T1 telco and insights add-ons. T3 and
 
 Unanswered dials cost nothing, so the 32,500 that rang out are free.
 
-With a 10-second block **the cost tracks talk time almost linearly** — there is
-no minute boundary to engineer around. Every block you cut off the mean reduces
-the cost of every answered call. A prompt that caps reply length is still the
+On Starter, keep a call inside the minute: a 58-second call costs half of a
+62-second one. With a 10-second block **the cost tracks talk time almost
+linearly**, so every block you cut off the mean reduces the cost of every
+answered call. A prompt that caps reply length is still the
 cheapest way to move it, and a call that ends the moment its job is done pays
 for nothing after that.
 
@@ -194,11 +229,12 @@ curl https://sandbox.voice.miraiminds.co/v2/wallet \
 - **Top up from the console.** Once your company has gone live,
   [add credit on Billing](https://console.voice.miraiminds.co/#/billing)
   whenever you need it. On T3 and T1, each monthly commitment is credited to
-  the same wallet. A sandbox has its ₹200 starter credit; for more,
+  the same wallet. A sandbox has its ₹200 of credit; for more,
   [go live](/v2/go-live).
-- **Credit carries forward.** On T3 and T1, anything unused from the monthly
-  commitment rolls over and never expires. Top-up credit carries forward too. In
-  **Billing**, review paid usage and promotional credit.
+- **Credit carries forward.** On Starter, unused minutes carry over. On T3 and
+  T1, anything unused from the monthly commitment rolls over and never expires.
+  Top-up credit carries forward too. In **Billing**, review paid usage and
+  promotional credit.
 - **The ledger is the source of truth** for reconciliation:
   [`GET /v2/wallet/transactions`](/v2/wallet#list-transactions).
 
@@ -207,8 +243,8 @@ See the [Wallet reference](/v2/wallet) for the full API.
 ## At zero balance
 
 **Before dialling**, we check the wallet can cover at least one minute at the
-call's tier. Billing is per 10-second block, but the pre-dial check asks for a
-full minute of headroom. If the wallet cannot cover it:
+call's rate. Even where billing is per 10-second block, the pre-dial check asks
+for a full minute of headroom. If the wallet cannot cover it:
 
 ```json title="402 Payment Required"
 {
@@ -269,16 +305,17 @@ that tier — leave `tier` out of the request:
 If you do send `tier`, it must be your plan's. A call at any other tier is
 refused with `403 contract_unavailable` before anything is dialled. There is no
 per-call switch to a different rate: to change what your calls cost, change
-your plan.
+your plan. On Starter, `tier` is `t1`.
 
 **Before you go live, you are on T5.** You can look around the
 [sandbox](https://sandbox.voice.miraiminds.co) without signing up. The first
 time you test, create or generate something, it asks for your work email.
 Confirm that email from the message we send, and your sandbox workspace gets
-its ₹200 of starter credit. Every call and campaign in it is billed at T5, ₹5
-a minute, whatever tier your key carries or your request sends. A
-[Realtime API](#realtime-api) session is the exception: it costs ₹1 a minute
-there too.
+its ₹200 of credit. Every call and campaign in it runs on T5 and costs ₹1 a
+minute, whatever tier your key carries or your request sends. A
+[Realtime API](#realtime-api) session costs ₹1 a minute there too. After you go
+live, calls cost ₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you
+go.
 
 When you read a call, it shows the `tier` it ran at next to its `cost`, so you
 can always see which rate card it was billed under. A Realtime API session
