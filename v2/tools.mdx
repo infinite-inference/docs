@@ -148,6 +148,124 @@ make an HTTP request. The default requires confirmation before hanging up and
 keeps the agent's **Closing message**. To configure it, choose **On-call**, then
 **End call**. Testing the tool by itself does not place or end a phone call.
 
+## Find an exact date during a call
+
+Language models can't count weekdays reliably. When a caller says "I'm back on
+5 January, Saturday is fine", an agent can book the wrong Saturday. Add this
+hosted lookup as an on-call tool and the agent gets the exact date, whether you
+are open that day, and the next open day if you are not.
+
+```json title="find-date.json"
+{
+  "name": "find_date",
+  "phase": "on_call",
+  "description": "Finds the exact date of the day the caller wants, and whether we are open. The only source of dates.",
+  "when": "Every time the caller names or agrees a day, before you say its date. If they are away until a date, send that date as after.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "weekday": {
+        "type": "string",
+        "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "description": "The day of the week they want, if they named one."
+      },
+      "date": {
+        "type": "string",
+        "description": "The date they want, if they named one, such as 5 January. Not the date they are away until."
+      },
+      "after": {
+        "type": "string",
+        "description": "The date they are away until or come back on, such as 5 January. The answer is later than this."
+      }
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://sandbox.voice.miraiminds.co/tools/date",
+    "query": {
+      "weekday": "{{ args.weekday }}",
+      "date": "{{ args.date }}",
+      "after": "{{ args.after }}",
+      "closed_weekdays": "Sunday",
+      "closed_dates": "26 January,15 August,2 October",
+      "timezone": "Asia/Kolkata"
+    }
+  },
+  "timeout_ms": 2000
+}
+```
+
+Change `closed_weekdays` and `closed_dates` to your own, then
+[save it on your agent](#2-save-it-on-your-agent) as `find_date`. Tell the agent
+to use it in your prompt too:
+
+```text
+The moment the caller names a day, call find_date and say the date it gives in "say".
+Never work out a date yourself. If they are away until a date, send that date as after.
+If "open" is false, offer "next_open". If "ok" is false, do what its message says.
+```
+
+Try the lookup on its own. It needs no API key, and it receives only the days
+in the request. Don't add caller details to it.
+
+```bash
+curl --fail-with-body --get 'https://sandbox.voice.miraiminds.co/tools/date' \
+  --data-urlencode 'weekday=Saturday' \
+  --data-urlencode 'after=5 January' \
+  --data-urlencode 'closed_weekdays=Sunday'
+```
+
+```json title="Response on 24 December 2026"
+{
+  "ok": true,
+  "date": "2027-01-09",
+  "weekday": "Saturday",
+  "say": "Saturday, ninth January",
+  "days_from_today": 16,
+  "open": true,
+  "timezone": "Asia/Kolkata"
+}
+```
+
+| Parameter | What it takes |
+| --- | --- |
+| `weekday` | One English day name, full or short: `Saturday`, `sat`. On its own it means the coming one, never today. |
+| `date` | `5 January`, `5 Jan`, `fifth January`, `2027-01-05`, `today` or `tomorrow`. Without a year it is the next one to come. |
+| `after` | A date. The answer is later than this date. |
+| `not_before` | A date. The answer is this date or later. |
+| `time` | `11 AM`, `1:30 PM` or `13:30`. The response adds `time` and `say_time`, and a time that has already passed today counts as closed. |
+| `closed_weekdays` | Day names with commas between them: `Saturday,Sunday`. |
+| `closed_dates` | Up to 60 dates with commas between them: `2027-03-22,25 December`. One without a year is closed every year. |
+| `timezone` | An IANA timezone that decides what today is. Defaults to `Asia/Kolkata`. |
+
+Send a `weekday`, a `date`, or both. With only `after` or `not_before`, the
+answer is the first day that fits. An empty value counts as not sent.
+
+On a closed day, `open` is `false`, `closed_reason` is `closed_weekday`,
+`closed_date` or `time_passed`, and `next_open` has the next open day in the
+same shape. If you sent a `weekday`, `next_open_same_weekday` has the next open
+one of that weekday when it is a different day.
+
+The lookup does not guess. If it can't read a value, or can read it two ways,
+it says what to send or ask instead. `05/01/2027`, `next Saturday`, a date that
+has passed and "Saturday 10 January" when the 10th is a Sunday all get an answer
+like this:
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "weekday_mismatch",
+    "message": "10 January 2027 is a Sunday, not a Saturday. The first Saturday after it is 16 January 2027. Ask the caller which one they mean."
+  }
+}
+```
+
+These come back with status `200`, so your agent can read the message and carry
+on. A mistake in the tool's own settings, such as an unknown timezone, a closed
+date that does not exist or a misspelt parameter, returns `400`. Use
+[**Run test**](#3-test-without-placing-a-call) to catch it before a call.
+
 ## Connect your first tool
 
 Use your workspace API key and an existing agent ID. Create an agent with the
