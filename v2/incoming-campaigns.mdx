@@ -37,7 +37,7 @@ While the campaign runs:
 
 - Each of its numbers is answered by the campaign's agent, at the version the
   campaign started with. Later edits to the agent don't reach these calls until
-  you [move the campaign to the new version](#move-to-the-agents-latest-version).
+  you [move the campaign to the new version](#move-to-the-latest-version-of-the-agent).
 - Each call gets its number's details as [variables](/v2/calls#variables).
 - Each call carries the campaign's `campaign_id`, on the call and in every
   webhook. It is still an incoming call: `direction` is `inbound`.
@@ -307,7 +307,7 @@ Start needs at least one number and a published agent that isn't archived.
 There is no calling window, budget or wallet hold: each call is admitted and
 charged like any incoming call to your numbers.
 
-### Move to the agent's latest version
+### Move to the latest version of the agent
 
 The campaign answers with the version it pinned. After you publish a new
 version of the agent, move the campaign to it with
