@@ -1156,7 +1156,8 @@ the same [call object](#the-call-object) that
 <Tip>
 **To keep a copy of your calls in your own system**, don't read the whole list
 again and again. Take the calls as they end from a [webhook](/v2/webhooks), or
-ask only for [what changed](#sync-what-changed) with `updated_from`.
+ask only for [what changed](#sync-what-changed) with `updated_from`. An API key
+can read 300 pages at once and then 30 a minute.
 </Tip>
 
 The list has no row cap and no time cut-off. It holds your newest 100,000

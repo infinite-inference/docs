@@ -15,6 +15,7 @@ Limits are per **secret key**. Requests you send for a
 | :--- | :--- | :--- | :--- |
 | Request rate | 10 requests/second, burst 20 | all `/v2/*` endpoints | `429 rate_limited` |
 | Requests from one IP address | 30 requests/second, burst 60 | all `/v2/*` endpoints, every key together | `429 rate_limited` with `Retry-After` |
+| Reading the list of calls | 300 pages at once, then 30 a minute, **per workspace** | [`GET /v2/calls`](/v2/calls#list-calls) with an API key | `429 rate_limited` with `Retry-After` |
 | Concurrent live calls | 5 | calls in `dialing` or `in_progress`, and open [Realtime sessions](/v2/realtime#limits) | the call **queues**; a Realtime session is refused with `429 concurrency_limit` |
 | Queue depth | 500 | calls accepted and not yet ended | `429 rate_limited` |
 | TTS requests in flight | 10 **per workspace** | `/v1/audio/speech`, `/v2/tts`, and each sentence being synthesised on a TTS stream | HTTP: `429 at_capacity`. Stream: the sentence waits up to 3 seconds, then `error` `at_capacity`. |
