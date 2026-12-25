@@ -65,87 +65,21 @@ GROUP_LEAD = {"Speech to text": ["api-reference/speech-to-text/speech-to-text"]}
 INSERT_AFTER = {"POST /v2/calls": ["api-reference/calls/start-a-browser-call"]}
 #: Group order in the tab. A group not named here goes before "Reference".
 TAG_ORDER = ("Agents", "Calls", "Call reports", "Flows", "Tools and secrets", "Campaigns", "Do-not-call list",
-             "Phone numbers", "Phone pools", "Telephony", "Transcriptions", "Speech to text",
-             "Text to speech", "Wallet", "Webhooks", "Reference")
+             "Phone numbers", "Phone pools", "Telephony", "Knowledge bases", "Custom voices",
+             "Voice clone requests", "Transcriptions", "Speech to text", "Text to speech", "Language model",
+             "Wallet", "Webhooks", "Reference")
 
-#: Endpoints that exist in the contract but are not served on the public hosts
-#: (probed without a key: 404), or that are not v2 paths.
-#: Knowledge bases are in the contract and served, but the console's Postman
-#: collection has no requests for them yet. Add them in mirai-voice
-#: scripts/postman/spec and drop these lines; the pages then generate.
-KNOWLEDGE_PENDING = "no Postman request yet (knowledge bases)"
-VOICE_CLONES_PENDING = "no Postman request yet (voice clones; see v2/custom-voices)"
-PENDING = "no Postman request yet"
-
+#: Contract operations on a v2 path that get no page, with the reason. Anything
+#: else in the contract is either in the Postman collection or in CONTRACT_ONLY;
+#: the build stops on an operation that is in none of the three, and on an entry
+#: here that the Postman collection has since documented.
+STREAM_PAGES = "a WebSocket; the speech pages document it"
 SKIP_CONTRACT = {
-    ("GET", "/v2/phone-numbers/advice"): PENDING + " (numbers advice; mirai-voice#1385)",
-    ("DELETE", "/v2/voice-clones/{id}"): VOICE_CLONES_PENDING,
-    ("DELETE", "/v2/voice-clones/{id}/files/{file_id}"): VOICE_CLONES_PENDING,
-    ("GET", "/v2/voice-clones"): VOICE_CLONES_PENDING,
-    ("GET", "/v2/voice-clones/{id}"): VOICE_CLONES_PENDING,
-    ("PATCH", "/v2/voice-clones/{id}"): VOICE_CLONES_PENDING,
-    ("POST", "/v2/voice-clones"): VOICE_CLONES_PENDING,
-    ("POST", "/v2/voice-clones/{id}/files"): VOICE_CLONES_PENDING,
-    ("POST", "/v2/voice-clones/{id}/files/{file_id}/complete"): VOICE_CLONES_PENDING,
-    ("POST", "/v2/voice-clones/{id}/submit"): VOICE_CLONES_PENDING,
-    ("PUT", "/v2/voice-clones/{id}/files/{file_id}/chunks/{index}"): VOICE_CLONES_PENDING,
-    ("GET", "/v2/campaigns/{id}/callbacks"): PENDING,
-    ("GET", "/v2/campaigns/{id}/overview"): PENDING,
-    ("GET", "/v2/campaigns/{id}/results"): PENDING,
-    ("POST", "/v2/business-verification/aadhaar"): PENDING,
-    ("POST", "/v2/business-verification/aadhaar/complete"): PENDING,
-    ("POST", "/v2/business-verification/carriers/refresh"): PENDING,
-    ("POST", "/v2/telephony/test-calls"): "not served on the public hosts",
-    ("GET", "/v2/whatsapp/numbers"): "not served on the public hosts",
-    ("POST", "/v2/whatsapp/numbers"): "not served on the public hosts",
-    ("GET", "/v2/whatsapp/numbers/{id}"): "not served on the public hosts",
-    ("PATCH", "/v2/whatsapp/numbers/{id}"): "not served on the public hosts",
-    ("DELETE", "/v2/whatsapp/numbers/{id}"): "not served on the public hosts",
-    ("DELETE", "/v2/knowledge-bases/{id}"): KNOWLEDGE_PENDING,
-    ("DELETE", "/v2/knowledge-bases/{id}/sources/{source_id}"): KNOWLEDGE_PENDING,
-    ("GET", "/v2/knowledge-bases"): KNOWLEDGE_PENDING,
-    ("GET", "/v2/knowledge-bases/{id}"): KNOWLEDGE_PENDING,
-    ("GET", "/v2/knowledge-bases/{id}/chunks"): KNOWLEDGE_PENDING,
-    ("GET", "/v2/knowledge-bases/{id}/sources"): KNOWLEDGE_PENDING,
-    ("GET", "/v2/knowledge-bases/{id}/sources/{source_id}"): KNOWLEDGE_PENDING,
-    ("PATCH", "/v2/knowledge-bases/{id}"): KNOWLEDGE_PENDING,
-    ("POST", "/v2/knowledge-bases"): KNOWLEDGE_PENDING,
-    ("POST", "/v2/knowledge-bases/{id}/search"): KNOWLEDGE_PENDING,
-    ("POST", "/v2/knowledge-bases/{id}/sources"): KNOWLEDGE_PENDING,
-    ("POST", "/v2/knowledge-bases/{id}/sources/{source_id}/sync"): KNOWLEDGE_PENDING,
-    ("GET", "/v2/knowledge-bases/provided"): KNOWLEDGE_PENDING,
-    ("DELETE", "/v2/custom-voices/{id}"): VOICE_CLONES_PENDING,
-    ("GET", "/v2/custom-voices"): VOICE_CLONES_PENDING,
-    ("GET", "/v2/custom-voices/{id}"): VOICE_CLONES_PENDING,
-    ("PATCH", "/v2/custom-voices/{id}"): VOICE_CLONES_PENDING,
-    ("POST", "/v2/custom-voices"): VOICE_CLONES_PENDING,
-    ("POST", "/v2/custom-voices/{id}/preview"): VOICE_CLONES_PENDING,
-    ("GET", "/v2/models"): PENDING,
-    ("GET", "/v2/models/{id}"): PENDING,
-    ("GET", "/v2/telephony/inbound-misses"): PENDING,
-    #: In the contract since conductor #297, but the public hosts answer 404
-    #: until the gateway sends /v2/status/ to conductor (mirai-voice #581).
-    #: v2/status documents them meanwhile. Once they answer, move them to
-    #: CONTRACT_ONLY (or add Postman requests) so their pages generate.
-    ("GET", "/v2/status/incidents"): "not served on the public hosts yet (gateway route pending)",
-    ("GET", "/v2/status/incidents/{id}"): "not served on the public hosts yet (gateway route pending)",
-    ("GET", "/v2/status/platform"): "not served on the public hosts yet (gateway route pending)",
-    ("GET", "/v2/status/public"): "not served on the public hosts yet (gateway route pending)",
-    #: In the contract, with no request in the console's Postman collection
-    #: (checked 21 Nov 2026), so not a public route yet.
-    ("GET", "/v2/agents/{id}/rules"): PENDING,
-    ("PUT", "/v2/agents/{id}/rules"): PENDING,
-    ("POST", "/v2/agents/{id}/home/notes/{key}/dismiss"): PENDING,
-    ("POST", "/v2/agents/{id}/outbound/clear"): PENDING,
-    ("POST", "/v2/agents/{id}/outbound/hold"): PENDING,
-    ("POST", "/v2/agents/{id}/outbound/resume"): PENDING,
-    ("GET", "/v2/company"): PENDING,
-    ("PUT", "/v2/company"): PENDING,
-    ("GET", "/v2/openrouter/models"): PENDING,
-    ("GET", "/v2/realtime"): PENDING,
-    ("POST", "/v2/chat/completions"): PENDING,
-    ("GET", "/v2/stt/stream"): PENDING + " (the speech pages document the streams)",
-    ("GET", "/v2/tts/stream"): PENDING + " (the speech pages document the streams)",
+    ("GET", "/v2/openrouter/models"): "a feed for model routers, not for customers",
+    ("GET", "/v2/realtime"): "a WebSocket; v2/realtime documents it",
+    ("GET", "/v2/status/public"): "the feed behind status.miraiminds.co; use GET /v2/status/platform",
+    ("GET", "/v2/stt/stream"): STREAM_PAGES,
+    ("GET", "/v2/tts/stream"): STREAM_PAGES,
 }
 
 #: The hearing check's guide (docs PR #128, v2/stt-accuracy) waits for its
@@ -166,13 +100,70 @@ SKIP_POSTMAN = {
 
 #: Contract operations with no Postman request: their page title, tag and
 #: path-parameter names. The contract's own summary becomes the description.
+#: A request added in mirai-voice scripts/postman/spec replaces the entry here.
 CONTRACT_ONLY = {
     ("POST", "/v2/tts/stream/tokens"): ("Mint stream tokens", "Text to speech", {}),
-    #: Live since conductor v0.2.408; the console's Postman collection has no
-    #: request for it yet (v2/refusals documents it). Add one in mirai-voice
-    #: scripts/postman/spec and drop this line for a page with worked examples.
-    ("GET", "/v2/account/refusals"): ("List refused requests", "Calls", {}),
+    ("POST", "/v2/chat/completions"): ("Create a chat completion", "Language model", {}),
+    ("GET", "/v2/models"): ("List models", "Language model", {}),
+    ("GET", "/v2/models/{id}"): ("Get a model", "Language model", {}),
+    ("GET", "/v2/knowledge-bases"): ("List knowledge bases", "Knowledge bases", {}),
+    ("POST", "/v2/knowledge-bases"): ("Create a knowledge base", "Knowledge bases", {}),
+    ("GET", "/v2/knowledge-bases/provided"): ("List the ones we provide", "Knowledge bases", {}),
+    ("GET", "/v2/knowledge-bases/{id}"): ("Get a knowledge base", "Knowledge bases", {}),
+    ("PATCH", "/v2/knowledge-bases/{id}"): ("Update a knowledge base", "Knowledge bases", {}),
+    ("DELETE", "/v2/knowledge-bases/{id}"): ("Delete a knowledge base", "Knowledge bases", {}),
+    ("POST", "/v2/knowledge-bases/{id}/search"): ("Search a knowledge base", "Knowledge bases", {}),
+    ("GET", "/v2/knowledge-bases/{id}/chunks"): ("List passages", "Knowledge bases", {}),
+    ("GET", "/v2/knowledge-bases/{id}/sources"): ("List sources", "Knowledge bases", {}),
+    ("POST", "/v2/knowledge-bases/{id}/sources"): ("Add a source", "Knowledge bases", {}),
+    ("GET", "/v2/knowledge-bases/{id}/sources/{source_id}"): ("Get a source", "Knowledge bases", {}),
+    ("POST", "/v2/knowledge-bases/{id}/sources/{source_id}/sync"): ("Sync a source again", "Knowledge bases", {}),
+    ("DELETE", "/v2/knowledge-bases/{id}/sources/{source_id}"): ("Remove a source", "Knowledge bases", {}),
+    ("GET", "/v2/custom-voices"): ("List custom voices", "Custom voices", {}),
+    ("POST", "/v2/custom-voices"): ("Create an instant voice", "Custom voices", {}),
+    ("GET", "/v2/custom-voices/{id}"): ("Get a custom voice", "Custom voices", {}),
+    ("PATCH", "/v2/custom-voices/{id}"): ("Update a custom voice", "Custom voices", {}),
+    ("POST", "/v2/custom-voices/{id}/preview"): ("Preview a custom voice", "Custom voices", {}),
+    ("DELETE", "/v2/custom-voices/{id}"): ("Delete a custom voice", "Custom voices", {}),
+    ("GET", "/v2/voice-clones"): ("List clone requests", "Voice clone requests", {}),
+    ("POST", "/v2/voice-clones"): ("Create a clone request", "Voice clone requests", {}),
+    ("GET", "/v2/voice-clones/{id}"): ("Get a clone request", "Voice clone requests", {}),
+    ("PATCH", "/v2/voice-clones/{id}"): ("Update a clone request", "Voice clone requests", {}),
+    ("POST", "/v2/voice-clones/{id}/files"): ("Add a recording", "Voice clone requests", {}),
+    ("PUT", "/v2/voice-clones/{id}/files/{file_id}/chunks/{index}"): ("Upload a part of a recording", "Voice clone requests", {}),
+    ("POST", "/v2/voice-clones/{id}/files/{file_id}/complete"): ("Finish a recording", "Voice clone requests", {}),
+    ("DELETE", "/v2/voice-clones/{id}/files/{file_id}"): ("Remove a recording", "Voice clone requests", {}),
+    ("POST", "/v2/voice-clones/{id}/submit"): ("Submit a clone request", "Voice clone requests", {}),
+    ("DELETE", "/v2/voice-clones/{id}"): ("Delete a clone request", "Voice clone requests", {}),
 }
+#: Where the contract's summary only points at another operation.
+CONTRACT_TEXT = {
+    ("GET", "/v2/models"): "The models this API serves: speech to text, text to speech and the language model.",
+    ("GET", "/v2/models/{id}"): "One model by its id, such as `mira-llm`.",
+}
+#: The group text for the tags above. The Postman folders carry their own.
+CONTRACT_TAGS = {
+    "Language model": "`mira-llm` in OpenAI's chat completions shape. The [language model guide](/v2/llm) has "
+                      "the examples, the prices and the limits.",
+    "Knowledge bases": "Documents, web pages and question-and-answer pairs your agents answer from. The "
+                       "[knowledge bases guide](/v2/knowledge-bases) shows a whole setup.",
+    "Custom voices": "Voices only your workspace has. The [custom voices guide](/v2/custom-voices#instant-voices) "
+                     "covers the recording and the speaker's consent.",
+    "Voice clone requests": "Ask us to build a voice from 30 minutes to 2 hours of recordings. The "
+                            "[custom voices guide](/v2/custom-voices#professional-voice-clones) covers the steps.",
+}
+
+#: Features that are built but not switched on. The Postman collection already
+#: describes them, so everything that names one is left out: the examples, the
+#: request fields and the sentences. Drop the line when the feature is on.
+UNRELEASED = {
+    "Telnyx": "telnyx_enabled is false in mirai-voice deploy/release/gateway-telephony.json (docs PR #206)",
+}
+#: Sentences that name an unreleased feature beside released ones.
+UNRELEASED_FIXES = (
+    ("your own Twilio or Telnyx account: those", "your own Twilio account: those"),
+    ("SIP trunk, Twilio or Telnyx account you connected", "SIP trunk or Twilio account you connected"),
+)
 
 #: Short descriptions for path parameters, by the name used in the path.
 PARAM_DOCS = {
@@ -217,6 +208,8 @@ POSTMAN_ONLY = ("Postman", "Send and Download", "Automatically follow redirects"
 TEXT_FIXES = (
     ("(Phone numbers folder)", "(see *Phone numbers*)"),
     ("*Phone numbers → Import a Plivo number*", "*Import a Plivo number*"),
+    ("The last two requests verify your own phone, so the workspace can ring it from Mirai's shared test number "
+     "(test calls are placed from the Numbers page in the console).\n\n", ""),
     ("Flows folder", "Flows section"),
     ("**Telephony** folder", "**Telephony** section"),
     ("Agents folder's", "Agents section's"),
@@ -480,8 +473,14 @@ def build_openapi(src: dict[str, bytes]) -> tuple[dict, list[tuple[str, list[str
 
     for (method, cpath), (title, tag, _renames) in CONTRACT_ONLY.items():
         _p, cop = contract_ops[(method, shape(cpath))]
-        add_tag(tag, "")
-        add_operation(tag, method, cpath, operation_from_contract(title, cop))
+        if (method, shape(cpath)) in used:
+            raise SystemExit(f"{method} {cpath} has a Postman request now: drop it from CONTRACT_ONLY")
+        add_tag(tag, CONTRACT_TAGS.get(tag, ""))
+        add_operation(tag, method, cpath, operation_from_contract(title, cop, CONTRACT_TEXT.get((method, cpath))))
+
+    documented = [f"{m} {p}" for m, p in SKIP_CONTRACT if (m, shape(p)) in used]
+    if documented:
+        raise SystemExit("documented now, so drop them from SKIP_CONTRACT:\n  " + "\n  ".join(documented))
 
     # Every contract operation on a v2 path is either documented or skipped
     # for a stated reason, so a new endpoint cannot go missing silently.
@@ -512,11 +511,11 @@ def merge_variant(op: dict, variant: dict):
                 media.setdefault("examples", {}).setdefault(name, ex)
 
 
-def operation_from_contract(title: str, cop: dict) -> dict:
+def operation_from_contract(title: str, cop: dict, text: str | None = None) -> dict:
     op = {
         "operationId": cop.get("operationId"),
         "summary": title,
-        "description": cop.get("summary", ""),
+        "description": text or cop.get("summary", ""),
         "tags": [],
         "responses": copy.deepcopy(cop.get("responses")) or {"200": {"description": "OK"}},
     }
@@ -701,19 +700,57 @@ def linkify(text: str, pages: dict[str, str]) -> str:
     return re.sub(r"(?<![*\w])\*([A-Z][^*\n]{2,60})\*(?![*\w])", repl, text)
 
 
+def without_unreleased(value):
+    """value with every part that names an UNRELEASED feature left out."""
+    def names(text) -> bool:
+        return any(w.lower() in str(text).lower() for w in UNRELEASED)
+
+    def text(s: str) -> str:
+        for old, new in UNRELEASED_FIXES:
+            s = s.replace(old, new)
+        lines = []
+        for line in s.split("\n"):
+            lead = re.match(r"\s*(?:[*-] )?\*\*([^*]+)\*\*", line)
+            if names(line) and lead and names(lead.group(1)):
+                continue  # an item or a paragraph about the feature
+            kept = [x for x in re.split(r"(?<=[.!?;])\s+(?=[A-Z*`(\d])", line) if not names(x)]
+            if kept or not line.strip():
+                lines.append(" ".join(kept))
+        return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if names(k) or (k not in ("description", "summary") and isinstance(v, str) and names(v)):
+                continue
+            if k == "examples" and isinstance(v, dict):
+                v = {n: x for n, x in v.items() if not names(n) and not names(json.dumps(x))}
+            out[k] = text(v) if isinstance(v, str) and names(v) else without_unreleased(v)
+        return out
+    if isinstance(value, list):
+        return [without_unreleased(v) for v in value if not (isinstance(v, str) and names(v))]
+    return value
+
+
 def finish(spec: dict, nav):
     """Attach tags, now that every operation has its group, and link references."""
     pages = {"Start a browser call": "/api-reference/calls/start-a-browser-call"}
+    by_id: dict[str, str] = {}  # the contract names operations by id: get_knowledge_source
     for tag, entries in nav:
         for page in entries:
             method, path = page.split(" ", 1)
             op = spec["paths"][path][method.lower()]
             op["tags"] = [tag]
-            pages.setdefault(op["summary"], f"/api-reference/{slug(tag)}/{slug(op['summary'])}")
+            url = f"/api-reference/{slug(tag)}/{slug(op['summary'])}"
+            pages.setdefault(op["summary"], url)
+            if op.get("operationId"):
+                by_id[op["operationId"]] = f"[{op['summary']}]({url})"
     for ops in spec["paths"].values():
         for m, op in ops.items():
             if m in HTTP_METHODS and op.get("description"):
-                op["description"] = linkify(op["description"], pages)
+                op["description"] = re.sub(r"(?<![\w`./])[a-z]+(?:_[a-z0-9]+)+(?![\w`/])",
+                                           lambda m: by_id.get(m.group(0), m.group(0)),
+                                           linkify(op["description"], pages))
     for tag in spec["tags"]:
         tag["description"] = linkify(tag["description"], pages)
     rank = {t: i for i, t in enumerate(tag for tag, _ in ordered(nav))}
@@ -761,7 +798,7 @@ def main() -> int:
 
     src = load_sources(args.sources)
     spec, nav = build_openapi(src)
-    spec = add_refusals(finish(spec, nav))
+    spec = without_unreleased(add_refusals(finish(spec, nav)))
 
     files = {
         OPENAPI_FILE: render(spec).encode(),
