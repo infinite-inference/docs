@@ -205,8 +205,9 @@ cached and ₹55 output. See
 [Model API pricing](/general/tiers#model-api-pricing).
 
 **Am I charged for calls that do not connect?**
-No. `no_answer`, `busy`, `failed` and `aborted` are free. `completed`,
-`voicemail` and `timeout` are billed.
+No. `no_answer`, `busy` and `failed` are free, and so is a call you abort
+before it connects. `completed`, `voicemail` and `timeout` are billed, and a
+call you abort after it connects is billed for the time it was connected.
 
 **Am I charged for a voicemail?**
 Yes, because media went live and audio was generated. An 18-second voicemail is
@@ -241,22 +242,27 @@ only the body. The signed string is `"<t>.<raw_body>"`, so it includes the
 timestamp and the dot.
 
 **Do you retry failed deliveries?**
-Yes. We make six attempts with exponential backoff over roughly 36 minutes, then
-move the event to the dead-letter queue. Any `2xx` stops the retries. See
-[retries](/v2/webhooks#retries).
+Yes. For a call's `webhook_url`, we make six attempts over roughly 36 minutes,
+then move the event to the dead-letter queue. A destination you
+[subscribed](/v2/webhook-subscriptions#deliveries-and-retries) is retried for up
+to 24 hours. Any `2xx` stops the retries. See [retries](/v2/webhooks#retries).
 
 **Can events arrive out of order or twice?**
 Yes to both. Dedupe on `event.id` and order your state machine by
 `data.call.status`, not by arrival time.
 
 **Can I have more than one webhook URL?**
-One per call, set as `webhook_url` at create time. Fan out on your side.
+Yes. Set up [destinations and subscriptions](/v2/webhook-subscriptions) once,
+and every matching event goes to each of them, with its own secret. A call also
+takes one `webhook_url` when you create it, and that keeps working beside them.
 
 **What if my endpoint is down for an hour?**
-After about 36 minutes of retries, the event goes to the dead-letter queue, and
-our ops team can replay it. You can also reconcile from
-[`GET /v2/calls`](/v2/calls#list-calls), which is what the list endpoint is
-for.
+A [destination](/v2/webhook-subscriptions#deliveries-and-retries) is retried for
+up to 24 hours. After that, send a failed delivery again yourself with
+`POST /v2/webhooks/deliveries/{id}/retry`. A call's own `webhook_url` is retried
+for about 36 minutes; then the event goes to the dead-letter queue, and we can
+replay it if you ask. You can also catch up from
+[`GET /v2/calls`](/v2/calls#list-calls).
 
 **How do I find out when something on your side is down?**
 Your account's owners get an email for every incident and planned maintenance
@@ -268,12 +274,15 @@ shows live checks of each part. See [Status and incidents](/v2/status).
 ## Limits and compliance
 
 **How many concurrent calls can I run?**
-The pilot default is 5. It is a provisioning setting, so raising it needs no
-code change. Ask us for more. See [Limits](/v2/limits).
+5 by default. Calls past that wait in the queue. Ask us for more; nothing changes
+in your code. See [Limits](/v2/limits).
 
 **Do you enforce the 9am to 9pm calling window?**
-No. Your scheduler enforces it, and we dial when you tell us to. See
-[India calling rules](/v2/limits#india-calling-rules).
+Yes. A call to an Indian (+91) number outside 09:00 to 21:00 IST is refused with
+`422 outside_calling_hours`. Nothing is dialled or charged, and `Retry-After`
+gives the seconds until 09:00. For narrower hours, set `slots` on a
+[campaign](/v2/campaigns#calling-window), or keep to them in your own scheduler.
+See [India calling rules](/v2/limits#india-calling-rules).
 
 **Do you scrub DND numbers?**
 No. The list you call is yours, and so is the obligation to scrub it.
@@ -285,14 +294,15 @@ need to confirm your own legal obligations.
 ## Operations
 
 **What is your uptime target?**
-We operate the API and the call path as a pilot service.
-[Ask us for the current SLA](mailto:help@miraiminds.co?subject=SLA) before you
-put a revenue-critical flow behind it.
+Pay as you go and the monthly plans come without a contractual SLA. An SLA is part
+of an Enterprise plan: [ask us](mailto:help@miraiminds.co?subject=SLA).
+[status.miraiminds.co](https://status.miraiminds.co) shows what works right now
+and the uptime of each part over the last 90 days.
 
 **Where does my data go?**
-Media (audio, ASR, TTS and the model) runs in India. The control plane, which is
-workflow orchestration and the API, runs in Europe. It is off the audio path,
-so it adds no latency to what the caller hears.
+Speech recognition and the language model run on our own GPUs in India. Our
+[terms](https://voice.miraiminds.co/terms) say how a call is processed, who else
+handles part of it, where recordings are stored and how long we keep them.
 
 **Something is broken. What do you need from me?**
 Send the `call_id` (or `evt_id`), the UTC timestamp and what you expected to

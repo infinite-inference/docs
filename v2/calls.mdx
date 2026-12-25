@@ -190,7 +190,7 @@ waits up to 2 minutes for it.
 | `busy` | ✅ | Callee's line was busy. Free. |
 | `failed` | ✅ | Could not connect, or the pipeline errored. Free. |
 | `timeout` | ✅ | Hit `max_duration_secs` before the agent finished saying goodbye. **Billable.** |
-| `aborted` | ✅ | You cancelled it with [`POST /abort`](#abort-a-call) while it was queued, ringing or mid-conversation. Free in every case. |
+| `aborted` | ✅ | You cancelled it with [`POST /abort`](#abort-a-call) while it was queued, ringing or mid-conversation. Free if it never connected; billed for the connected time if it did. |
 
 Statuses only move forward. A terminal status never changes.
 
@@ -243,7 +243,7 @@ for control flow; use `ended_reason` for analytics and support.
 | `carrier-busy` | `failed` | The carrier had no free line for a campaign's call. The campaign places it again without using one of the contact's attempts. A call you place with `POST /v2/calls` on a Mirai number waits in the queue instead. Not billed. |
 | `skipped-by-condition` | `aborted` | A pre-call [`skip_call`](/v2/tools#skip-when-a-condition-holds) matched, or your [WhatsApp resolver](/cookbooks/whatsapp-calling-for-partners) answered `allow: false`. Nothing was dialled, and an incoming caller is not answered. Free. |
 | `precall-tool-failed` | `failed` | A pre-call tool with `on_failure: "abort"` failed or ran out of time. Nothing was dialled, and an incoming caller is not answered. Free. |
-| `aborted-by-api` | `aborted` | You called [`POST /abort`](#abort-a-call). An abort produces this reason and no other. |
+| `aborted-by-api` | `aborted` | You called [`POST /abort`](#abort-a-call). An abort produces this reason and no other. Billed for the time it was connected; free before that. |
 | `api-ended-call` | `completed` | You sent a [`close` control](/v2/live-control): the agent said goodbye and the call ended. Billable. |
 | `time-limit-close` | `completed` | The call neared its `max_duration_secs`, so the agent said goodbye and ended it. Every phone and browser call does this [by default](/v2/web-calls#the-default-goodbye); a [timing policy](/v2/web-calls#timing-policy) sets your own times. Billable. |
 | `user-silence-close` | `completed` | The [timing policy](/v2/web-calls#timing-policy) closed the call after the user stayed silent for `user_silence_close_secs`. Billable. |

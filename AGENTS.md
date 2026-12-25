@@ -8,6 +8,7 @@
 - Configuration lives in `docs.json`
 - Run `mint dev` to preview locally
 - Run `mint broken-links` to check links
+- Run `python3 scripts/check_anchors.py` before a pull request: it finds links to a page or a section that doesn't exist
 
 ## Terminology
 
