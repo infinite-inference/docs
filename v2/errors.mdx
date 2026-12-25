@@ -73,6 +73,29 @@ for `flow_generation_failed`.
 | `code` | Stable, `snake_case`, machine-readable. **Branch on this.** |
 | `message` | Written for a developer reading a log. It is not stable, so never parse it or show it to an end user verbatim. |
 
+### Fields we don't know
+
+A request with a misspelt field is accepted, and the field is ignored. The
+answer names it in `warnings`, with the nearest real field:
+
+```json
+{
+  "id": "call_01M5Z2N6P8R0T2V4X6Z8B0D2F4",
+  "status": "queued",
+  "warnings": [
+    {
+      "code": "unknown_field",
+      "path": "webhookUrl",
+      "message": "webhookUrl is not a field of this request and was ignored. Did you mean webhook_url?"
+    }
+  ]
+}
+```
+
+Log `warnings` while you build. Agents, webhook destinations and a few other
+routes refuse an unknown field with `400 invalid_request` instead. Text after
+the JSON object gets the warning `trailing_data`.
+
 ## Find refused requests
 
 A refused call never becomes a call, so it has no call id, sends no webhook and
@@ -127,11 +150,12 @@ Grouped by area. Each links to the page with the detail.
 
 | `error.code` | Status | When | Fix |
 | :--- | :--- | :--- | :--- |
-| `duplicate_call` | `409` | A request with this `Idempotency-Key` is still being processed. | Not an error on a retry. No second call was placed. |
+| `duplicate_call` | `409` | A request with this `Idempotency-Key` is still being processed. | Not an error on a retry. No second call was placed. Send it again after `Retry-After` to get the call. |
+| `destination_not_supported` | `400` | The number you call from can call India only. Nothing was dialled or charged. | Call other countries from a number on your own [Twilio or Telnyx connection](/v2/phone-numbers). |
 | `do_not_call` | `422` | The number is on your [do-not-call list](/v2/dnc): you added it, the person asked on a call not to be called again, or they filed a TRAI complaint. Nothing was reserved, dialled or charged. | Don't call it. If the person has since asked you to call, [remove the number](/v2/dnc#remove-a-number) first. |
 | `outside_calling_hours` | `422` | A phone call to an Indian (+91) number outside 09:00 to 21:00 IST, the hours TRAI allows. Nothing was dialled or charged. | Send it after `Retry-After` (09:00 IST), or add the person to an [always-on campaign](/v2/campaigns#always-on-campaigns), which waits for its calling hours. |
 | `do_not_call_complaint` | `409` | `DELETE /v2/dnc/{phone}` for a person who filed a TRAI complaint. | The number stays on the list. |
-| `conflict` | `409` | Not allowed in the current state, such as aborting a call that has ended. | Read the resource's `status` first. |
+| `conflict` | `409` | Not allowed in the current state, such as aborting a call that has ended. Or an [`Idempotency-Key`](/v2/calls#idempotency) you already used for another agent or person. | Read the resource's `status` first. Use a new key for each call. |
 | `content_removed` | `410` | The call's recording, transcript or analysis was deleted after your workspace's [retention period](/v2/limits#workspace-retention-period). The call record is still there. | Don't retry. Fetch what you need before the period ends. |
 | `call_not_active` | `409` | A [live control](/v2/live-control) or a [human takeover](/v2/handoff) reached a call that is not in progress: still ringing or queued, or already ended. | Wait for `call.started`. |
 | `unsupported_channel` | `400` | A live control reached a console text chat, or a human takeover reached a call it doesn't work on: a realtime session, a text chat, a WhatsApp call, a call on the Mirai shared line, or a browser call with no number to ring the person from. | Live control works on phone, browser and realtime calls. Takeover works on [these calls](/v2/handoff#before-you-start). |
@@ -268,12 +292,192 @@ return, before it starts and while it runs.
 | `rate_limited` | `429` | Request rate, a full queue (500 calls), or an hourly limit on [flow generation](/v2/node-agents#generate-a-flow-from-a-brief) or [offline transcription](/v2/transcriptions#errors). `message` says which. Your call *concurrency* never causes it. | Honour `Retry-After`. See [Limits](/v2/limits). |
 | `at_capacity` | `429` | No capacity: every line is busy, or your workspace is at its [TTS](/v2/tts-quickstart#limits), [stream](/v2/tts-websocket) or [offline transcription](/v2/transcriptions#errors) limit. Nothing was charged. | Honour `Retry-After` and retry. |
 | `concurrency_limit` | `429` | A [Realtime session](/v2/realtime#limits) found no free voice slot. Sessions are never queued. Nothing was charged. | Honour `Retry-After` (5 s) and connect again. |
-| `upstream_unavailable` | `503` | A service we depend on is briefly down. A flow generation whose model had answered is charged for what it did. | Honour `Retry-After` and retry. |
+| `upstream_unavailable` | `502` or `503` | A service we depend on is briefly down, or did not answer in time. `message` says whether anything was changed. A flow generation whose model had answered is charged for what it did. | Honour `Retry-After` and retry. Without that header, a write may have gone through: check before you send it again. |
 | `upstream_error` | `502` | The model failed: [TTS](/v2/tts-quickstart#when-something-fails) or the [language model](/v2/llm#when-something-fails). Nothing was charged. | Retry. Quote `X-Request-Id` or `correlation_id` to us. |
 | `upstream_timeout` | `504` | [Speech to text](/v2/stt-quickstart#when-something-fails) over HTTP did not finish in time. Nothing was charged. | Retry. Send long clips to [offline transcription](/v2/transcriptions). |
 | `refusals_unavailable` | `503` | [`GET /v2/account/refusals`](/v2/refusals#read-them-with-the-api) could not read the record for a moment. | Retry after a short wait. |
 | `status_unavailable` | `503` | The [status API](/v2/status#read-incidents-with-the-api) could not read incident records for a moment. | Retry after a short wait. [status.miraiminds.co](https://status.miraiminds.co) still works. |
 | `internal` | `500` | Our bug. It has already alerted us. | Retry with backoff. If it persists, [send us the `call_id`](mailto:help@miraiminds.co?subject=Error%20500). |
+
+### Every other code
+
+These come from one feature each. `message` names the field or the reason.
+
+<Accordion title="All other codes, A to Z">
+
+{/* ERROR-CODES:START (scripts/error_codes.py) */}
+
+| `error.code` | Status | When | Fix |
+| :--- | :--- | :--- | :--- |
+| `aadhaar_not_confirmed` | `400` | The Aadhaar number does not match your verified business record. | Check the number and send it again. |
+| `aadhaar_not_needed` | `409` | Your verification does not ask for an Aadhaar confirmation. | Nothing to do. |
+| `account_secret` | `409` | You tried to change the Call webhook secret of a sub-workspace. Every brand of the account shares one secret. | Leave out the `Mirai-Workspace` header, so the request is for the account. |
+| `activity_unavailable` | `503` | The activity log could not be read for a moment. | Retry after a short wait. |
+| `advice_unavailable` | `503` | Your numbers' health could not be read for a moment. | Retry after a short wait. |
+| `agent_archived` | `409` | The agent is archived, so it cannot take calls, numbers or campaigns. | Restore it, or use another agent. |
+| `agent_inputs_changed` | `409` | The agent's variables changed since this campaign's contacts were checked against them. | Check the contacts against the agent's current variables, then start again. |
+| `agent_scope_unsupported` | `409` | Words for a whole agent are not added through a campaign. | Add them in the agent's own settings. |
+| `agent_unavailable` | `409` | The agent is archived or still a draft. | Restore it and finish its configuration. |
+| `analysis_disabled` | `400` | Analysis was asked for, and the agent has it switched off. | Switch analysis on for the agent, or leave it out of the request. |
+| `archive_unavailable` | `503` | The call archive is not available here. | Write to us if you need it. |
+| `assembling` | `409` | The file's parts are being put together. | Retry in a minute. |
+| `bad_chunk` | `400` | A part of the upload has the wrong size, position or checksum. | Read `message`, then send that part again. |
+| `browser_seat_off` | `403` | Answering a takeover in the browser is switched off. | Have the person answer by phone. |
+| `business_details_incomplete` | `400` | Your business record lacks details the verification needs. | Complete your business details, then retry. |
+| `business_details_not_accepted` | `400` | Your business details were checked and not accepted. `message` says why. | Correct them, then retry. |
+| `call_ended` | `409` | The test's call has already ended. | Start a new test. |
+| `call_failed` | `502` | We could not ring that number for the confirmation call. | Check the number and retry. |
+| `call_in_progress` | `409` | The call has not ended yet, so its processing cannot be run again. | Wait until the call has ended. |
+| `calls_unavailable` | `503` | Numbered pages of calls are not available here. | Use `cursor` to page. |
+| `campaign_archived` | `409` | The campaign is archived. | Restore it first. |
+| `campaign_exists` | `409` | A campaign with this id already exists with other contents. | Use another id. |
+| `campaign_finished` | `409` | The campaign has ended, so it takes no more changes. | Create a new campaign. |
+| `campaign_running` | `409` | The change is not possible while the campaign runs. | Pause it, make the change, then resume. |
+| `carrier_account_required` | `400` | A connection to this carrier needs the account's user name. | Send the user name of your SIP account. |
+| `chunk_too_large` | `413` | A part of a voice recording is over 16 MiB. | Send it in parts of 16 MiB. |
+| `clip_too_large` | `413` | A voice clip is over 16 MB. | Trim it, or save it as MP3. |
+| `code_expired` | `400` | The code from the confirmation call has expired. | Ask for a new call. |
+| `code_mismatch` | `400` | The code does not match the one read out on the confirmation call. | Check the digits and retry. |
+| `company_profile_unavailable` | `503` | Your saved company details could not be read for a moment. | Retry after a short wait. |
+| `contact_dialled` | `409` | The contact has already been called, so it can no longer be changed or removed. | Add a new contact if another call is needed. |
+| `contact_finished` | `409` | The contact is finished. | Add a new contact if another call is needed. |
+| `contact_in_call` | `409` | The contact is on a call now. | Wait until the call has ended. |
+| `contact_in_progress` | `409` | The contact is already waiting to be called. | Nothing to do. |
+| `contact_suppressed` | `409` | The contact is on your do-not-call list. | Don't call this person. |
+| `country_blocked` | `400` | Your carrier account does not allow calls to this country. | Allow the country in your carrier account. It is noticed within a few minutes. |
+| `cycle_in_review` | `409` | Your business verification is with our team. | Wait for the result. |
+| `documents_too_large` | `413` | All documents of one verification together would be over 60 MB. | Send smaller files, or delete saved ones. |
+| `endpoint_limit` | `409` | The workspace already has 20 webhook destinations. | Delete one you no longer use. |
+| `event_expired` | `410` | The webhook event is older than 30 days, so it can no longer be sent. | Read the call itself. |
+| `events_unavailable` | `503` | Too many live event streams are open on our side. | Honour `Retry-After` and connect again. |
+| `exotel_credentials` | `422` | Exotel refused the account id, API key or token. | Check them in your Exotel account and send them again. |
+| `exotel_flow_missing` | `409` | The connection has no Exotel flow yet. | Add the flow's App ID to the connection first. |
+| `file_complete` | `409` | This file has already been uploaded in full. | Nothing to do. |
+| `file_too_large` | `413` | The file is over the limit for this upload. `message` says how large it may be. | Send a smaller file. |
+| `fleet_unavailable` | `503` | No voice line was free to run the test. | Retry shortly. |
+| `handoff_ringing` | `409` | The transfer is still ringing, so it has no outcome yet. | Record the outcome once it has been answered or has ended. |
+| `handoffs_unavailable` | `503` | Live takeover is not available here. | Write to us if you need it. |
+| `history_unavailable` | `503` | Importing call history is not available here. | Write to us if you need it. |
+| `home_unavailable` | `503` | The agent's home page data is not available here. | Retry later, or write to us. |
+| `import_incomplete` | `503` | The import was interrupted and nothing was written. | Send the same request again. |
+| `inbound_campaign` | `409` | An incoming campaign has no contact list. | Use an outgoing campaign for contacts. |
+| `incomplete` | `409` | Parts of the upload are missing. `missing_chunks` lists them. | Send the missing parts, then complete the upload. |
+| `index_full` | `409` | The import would push older calls out of your call list. | Import fewer calls, or write to us. |
+| `insights_unavailable` | `503` | Insights are not available here. | Retry later, or write to us. |
+| `instant_voices_unavailable` | `503` | Voices made from a short clip are not available right now. | Retry later. |
+| `insufficient_storage` | `507` | We can't accept more audio right now. | Retry later, or write to us. |
+| `integration_conflict` | `409` | WhatsApp numbers must be registered with the API key that made the workspace's WhatsApp integration. | Use that key, or ask us to change it. |
+| `internal_error` | `500` | Our bug, the same as `internal`. | Retry with backoff. If it persists, send us the `request_id`. |
+| `interrupted` | `200` | The error of a flow change you asked for, read from its job: a restart on our side stopped it. | Ask for the change again. |
+| `invalid_application` | `400` | A field or document of a verification application is missing or wrong. `message` names it. | Correct it and send the application again. |
+| `invalid_credentials` | `400` | The carrier refused the credentials. | Check them in your carrier account and send them again. |
+| `invalid_file` | `400` | The file is not a readable PDF, JPEG or PNG. | Send one of those. |
+| `invalid_link` | `404` | The link in the confirmation email is not valid. | Ask the workspace's owner to save the address again for a new one. |
+| `invalid_signatory` | `400` | The details of the person who signs are missing or wrong. `message` says which. | Correct them and send them again. |
+| `invalid_transition` | `409` | The voice request cannot move to that state from where it is. | Read its status first. |
+| `inventory_loading` | `409` | The numbers of your carrier account are still being read. | Retry in a minute. |
+| `invites_off` | `403` | Verification by the person who signs is not open for your workspace. | Send the documents yourself, or write to us. |
+| `keyterms_full` | `409` | The campaign already has as many extra words as it can hold. | Remove some first. |
+| `knowledge_base_limit` | `409` | The workspace has as many knowledge bases as it can have. | Delete one you no longer use. |
+| `knowledge_base_provided` | `409` | This knowledge base is provided by us and cannot be deleted. | Detach it from the agent. |
+| `knowledge_unavailable` | `400` | Knowledge bases are not available here. | Write to us if you need them. |
+| `kommuno_account_inactive` | `400` | Kommuno says the account is not active. | Ask Kommuno to activate it. |
+| `kommuno_calling_disabled` | `400` | Kommuno says calling is not enabled on the account. | Ask Kommuno to enable it. |
+| `kommuno_low_balance` | `400` | Kommuno says the account has no balance. | Recharge it at Kommuno. |
+| `kommuno_refused` | `400` | Kommuno refused the client ID and API key. | Check both in your Kommuno account and send them again. |
+| `limit_reached` | `409` | The workspace has as many of these as it can have. `message` gives the limit. | Delete one you no longer use, or write to us. |
+| `link_expired` | `410` | The verification link no longer works. | Ask for a new one. |
+| `link_invalid` | `404` | The verification link is not complete or not ours. | Open the whole link from the email. |
+| `live_calls` | `409` | A call is in progress on the number or connection. | Wait until it has ended. |
+| `live_wallet_required` | `409` | A rented number is billed to a live wallet, and this workspace runs on test credit. | Go live first. |
+| `logs_unavailable` | `503` | The agent's log is not available here. | Retry later, or write to us. |
+| `messaging_conflict` | `409` | The number already sends messages through another application of your carrier account. | Move the messaging there first, or use another number. |
+| `method_not_allowed` | `405` | The path exists, but not with this method. | Read `message`; it lists the methods the path takes. |
+| `minimum_settlement_pending` | `409` | Last month's minimum is settled once its calls in progress have ended. Nothing was charged. | Retry shortly. |
+| `no_numbers` | `409` | An incoming campaign needs a phone number. | Add one, then start it. |
+| `no_snapshot` | `409` | The call has no saved copy of its agent, so its processing cannot be run again. | Nothing to do for this call. |
+| `not_editable` | `409` | The voice request has been submitted, and our team is working on it. | Wait for the result, or write to us. |
+| `not_inbound_campaign` | `409` | The operation is for an incoming campaign, and this one is outgoing. | Use an incoming campaign. |
+| `not_invited` | `409` | There is no invitation to send again. | Invite the person who signs first. |
+| `not_ready` | `409`, `422` | A number, connection or voice is not ready for this yet. `message` says what is missing. | Finish that step, then retry. |
+| `not_supported` | `400`, `501` | This connection or carrier does not have the operation. | Read `message` for what to use instead. |
+| `number_in_use` | `409` | The number is on another connection, or is ours to assign. | Remove it there first, or write to us. |
+| `number_type_unavailable` | `409` | This kind of number can't be rented on your workspace right now. | Choose another kind. |
+| `number_unavailable` | `409` | Somebody else took the number first. | Search again. |
+| `onboarding_unavailable` | `503` | Renting numbers with verification is not available here. | Write to us if you need it. |
+| `outside_working_hours` | `409` | The agent is outside the working hours you set. | Wait until they begin, or change them. |
+| `overview_unavailable` | `503` | The campaign's overview can't be built right now. | Retry shortly. |
+| `payload_too_large` | `413` | The request body is over the endpoint's limit, the same as `request_too_large`. | Send a smaller request. |
+| `phone_verification_required` | `403` | A test call on the shared line goes only to a phone you verified. | Verify the phone, or call from your own number. |
+| `pool_mixed_carriers` | `409` | A pool cannot hold numbers from two of our carriers. | Make one pool for each carrier. |
+| `preview_rejected` | `422` | The text could not be read aloud. | Try another sentence. |
+| `preview_unavailable` | `422` | There is no sample of this voice. | Use the voice in a test call to hear it. |
+| `processing_in_flight` | `409` | The call's first processing has not finished. | Wait for it, then run it again. |
+| `provider_pricing_unavailable` | `409` | Your plan has no rate for calls on this carrier yet. | Write to us. |
+| `provider_rejected` | `400` | The carrier refused the request. | Read `message`, and check the purchase's status before you try another number. |
+| `provider_unavailable` | `400` | Connecting this carrier is not open for your workspace yet. | Write to us. |
+| `read_timeout` | `503` | The record took too long to read. | Retry shortly. |
+| `recording_unavailable` | `503` | Transcribing recordings is not available here. Nothing was charged. | Write to us if you need it. |
+| `reference_conflict` | `409` | This reference was already used for a different amount. Nothing was charged. | Use a new reference. |
+| `release_unavailable` | `503` | The carrier did not confirm that the agent's audio stopped. The call goes on with the agent. | Send the release again. |
+| `release_unsupported` | `400` | The call's line cannot go on without the agent. | Use a human takeover instead. |
+| `rentals_unavailable` | `503` | Renting numbers is not available here. | Write to us if you need it. |
+| `request_conflict` | `409` | This `request_id` was already used for another application. | Use a new `request_id`. |
+| `rerun_in_flight` | `409` | The call is already being processed again. | Wait for that run. |
+| `results_unavailable` | `503` | Campaign results are not available here. | Retry later, or write to us. |
+| `retention_unavailable` | `503` | Retention settings are not available here. | Write to us if you need them. |
+| `review_failed` | `200` | The error of a flow change you asked for, read from its job: the test calls it is checked with could not be read, so your flow is as it was. | Ask for the change again. |
+| `rotation_pending` | `409` | A new webhook secret was issued less than five minutes ago and is not active yet. | Install it. Change the secret again after `activates_at`. |
+| `secrets_unavailable` | `400` | Tool secrets are not available here. | Write to us if you need them. |
+| `shared_line_unavailable` | `503` | The shared line cannot place or take calls for a moment. | Retry shortly, or use your own number. |
+| `shared_test_unavailable` | `503` | The shared test line cannot take this call. `message` says why. | Call from your own number with POST /v2/calls. |
+| `signup_unavailable` | `503` | Your sign-up progress could not be read for a moment. | Retry after a short wait. |
+| `smartflo_credentials` | `422` | Tata Smartflo refused the API token. | Create a token in your Smartflo account and send it. |
+| `smartflo_token_expired` | `422` | The Tata Smartflo API token has expired. | Create a new one in your Smartflo account and send it. |
+| `source_limit` | `409` | The knowledge base has as many sources as it can hold. | Delete one, or use a second knowledge base. |
+| `stt_accuracy_unavailable` | `503` | Accuracy results are not available here yet. | Retry later. |
+| `stt_log_unavailable` | `503` | The speech to text request log is not available here. | Retry later, or write to us. |
+| `sub_workspaces_unavailable` | `503` | Sub-workspaces are not available here. | Write to us if you need them. |
+| `subscription_limit` | `409` | The workspace already has 100 webhook subscriptions. | Delete one you no longer use. |
+| `summary_unavailable` | `503` | The call summary is not available here. | Retry later, or write to us. |
+| `telephony_unavailable` | `503` | Phone numbers and carrier connections could not be reached for a moment. | Retry after a short wait. |
+| `telnyx_address_in_use` | `409` | Another Telnyx connection already uses the address calls are sent to. `message` names it. | Delete it in Telnyx, then retry. |
+| `telnyx_connection_changed` | `409` | The connection was changed in Telnyx after we made it. | Read `message`, and set it back in Telnyx or connect again. |
+| `telnyx_connection_deleted` | `409` | The connection was deleted in Telnyx. | Connect the account again. |
+| `telnyx_credentials` | `422` | Telnyx no longer accepts the saved API key. | Create a new key in Telnyx and send it. |
+| `telnyx_numbers_left` | `409` | Numbers still use the Telnyx connection. `message` names them. | Move them in Telnyx, then retry. |
+| `telnyx_permission` | `422` | The Telnyx API key is not allowed to do this. `message` names the permission. | Add the permission in Telnyx, or send another key. |
+| `telnyx_rejected` | `409`, `422` | Telnyx refused the change. `message` has its reason. | Correct it in Telnyx, then retry. |
+| `terms_required` | `400` | Buying a number needs your yes to the price, the rental term and the renewal. | Send the acceptance fields with the purchase. |
+| `test_limit` | `429` | The shared test line allows three test calls a day for each workspace. | Wait until 00:00 UTC, or call from your own number. |
+| `test_line_unavailable` | `409` | The test line cannot place a call now. | Retry shortly. |
+| `timeout` | `200` | The error of a flow change you asked for, read from its job: it took too long, so your flow is as it was. | Ask for a smaller change. |
+| `too_many_links` | `429` | Too many links were sent for this verification today. | Retry tomorrow. |
+| `too_many_streams` | `429` | The workspace has as many live event streams open as it can have. | Close one, then connect again. |
+| `tool_runs_unavailable` | `503` | Records of tool requests are not available here. | Retry later, or write to us. |
+| `tools_unavailable` | `503` | Agent tools are not available here. | Write to us if you need them. |
+| `transcript_unavailable` | `410` | The transcript is no longer kept. | Fetch transcripts before their retention period ends. |
+| `trunk_unavailable` | `503` | The line this call would use is not in service. | Use another number, or write to us. |
+| `tts_log_unavailable` | `503` | The text to speech request log is not available here. | Retry later, or write to us. |
+| `twilio_account_inactive` | `422` | Twilio says the account is suspended or closed. | Restore it at Twilio. |
+| `twilio_credentials` | `422` | Twilio refused the account SID and auth token. | Check both in your Twilio account and send them again. |
+| `twilio_rejected` | `422` | Twilio refused the change. `message` has its reason. | Correct it in Twilio, then retry. |
+| `twilio_upgrade_required` | `422` | A Twilio trial account cannot do this. | Upgrade the account at Twilio. |
+| `unsupported_audio` | `400` | The file could not be read as audio, or its format is not one we take. | Send WAV, MP3 or another common format. |
+| `usage_unavailable` | `503` | The usage log could not be read for a moment. | Retry after a short wait. |
+| `verification_failed` | `400` | The code could not be verified. | Check it and retry. |
+| `verification_in_progress` | `409` | Your verification is being checked right now. | Retry in a minute. |
+| `verification_required` | `409` | An Indian number can be rented only by a verified business. | Complete the business verification. |
+| `verification_unavailable` | `503` | Phone verification is not working for a moment. | Retry after a short wait. |
+| `warnings_unavailable` | `503` | Campaign warnings are not available here. | Retry later, or write to us. |
+| `webhook_secret_unknown` | `409` | The workspace has no webhook secret yet. | Create an API key. The secret is shown with it. |
+| `webhooks_unavailable` | `503` | Webhook settings could not be reached for a moment. Nothing was changed. | Retry after a short wait. |
+| `whatsapp_unavailable` | `409`, `503` | WhatsApp calling is not available on your workspace. | Write to us if you need it. |
+| `zero_retention` | `403` | Your workspace keeps no call data, so a transcript cannot be stored. | Use live speech to text, which stores nothing. |
+
+{/* ERROR-CODES:END */}
+
+</Accordion>
 
 <Note>
 `error.code` is an **open enum**. We add new codes without a version bump, so
@@ -436,7 +640,7 @@ To handle every error, branch on the status first and then on the code.
 A request with this `Idempotency-Key` is **still being processed**. This only
 happens in a narrow race and is not the normal retry path. We cannot replay a
 response that has not been produced yet, and we must not place a second call,
-so we return this error instead.
+so we return this error instead, with `Retry-After`.
 
 When the original request completes, the same key replays its stored response,
 so a retry a moment later returns the original `202` and the original `call_id`.

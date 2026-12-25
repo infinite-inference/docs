@@ -14,6 +14,7 @@ Limits are per **secret key**. Requests you send for a
 | Limit | Pilot default | Applies to | Over the limit |
 | :--- | :--- | :--- | :--- |
 | Request rate | 10 requests/second, burst 20 | all `/v2/*` endpoints | `429 rate_limited` |
+| Requests from one IP address | 30 requests/second, burst 60 | all `/v2/*` endpoints, every key together | `429 rate_limited` with `Retry-After` |
 | Concurrent live calls | 5 | calls in `dialing` or `in_progress`, and open [Realtime sessions](/v2/realtime#limits) | the call **queues**; a Realtime session is refused with `429 concurrency_limit` |
 | Queue depth | 500 | calls accepted and not yet ended | `429 rate_limited` |
 | TTS requests in flight | 10 **per workspace** | `/v1/audio/speech`, `/v2/tts`, and each sentence being synthesised on a TTS stream | HTTP: `429 at_capacity`. Stream: the sentence waits up to 3 seconds, then `error` `at_capacity`. |
@@ -52,8 +53,9 @@ API, not how many phones are ringing.
 }
 ```
 
-Each API key has a token bucket: by default 20 requests at once, refilled at
-10 per second. Every authenticated response says where your bucket stands, so
+Each API key has its own token bucket: by default 20 requests at once, refilled
+at 10 per second. Your other keys and the people working in your console have
+their own, so a busy script does not slow them down. Every authenticated response says where your bucket stands, so
 you can slow down before you hit the limit:
 
 | Header | Meaning |
@@ -227,13 +229,13 @@ See the [STT quickstart](/v2/stt-quickstart#limits) and the
 | Thing | Limit |
 | :--- | :--- |
 | Request body | 1 MB |
-| `system_prompt` | 16,000 characters, on the agent or [per call](/v2/calls#per-call-prompt) |
+| `system_prompt` | 48,000 characters on the agent; 16,000 [per call](/v2/calls#per-call-prompt) |
 | `first_message` | 500 characters, on the agent or per call |
 | [`analysis`](/v2/analysis) | `prompt` 8,000 characters; `success_criteria` 2,000 characters |
 | `variables` | 32 keys; 4,096 characters per value, or 49,152 for an input the agent's `input_schema` declares as an object, an array or a string with `maxLength` above 4,096; 64 KB (65,536 bytes) for the whole map. See [variables](/v2/calls#how-long-a-value-can-be). |
 | `metadata` | 16 keys; key 1–40 characters (ASCII letters, digits, `_` `.` `:` `-`; starts with a letter, digit or `_`); value 256 characters; 4 KB serialized |
 | `max_duration_secs` | 30–1800, default 300 |
-| `webhook_url` | HTTPS only, 2,048 characters |
+| `webhook_url` | HTTPS only, on a public address, 2,048 characters. A private or internal address returns `400 invalid_request`. |
 | Idempotency key | 255 characters, 24-hour window |
 | TTS `input` | 2,000 characters per request |
 | Speech-to-text clip | 25 MB and 120 seconds of audio per `POST /v1/audio/transcriptions` |

@@ -981,10 +981,13 @@ your own record, such as `order-8812-ndr`.
 
 - The first request with a key does the work. Every later request with the same
   key gets the first answer back byte for byte, with the same status code and
-  the header `Idempotent-Replay: true`, whatever its body. No second campaign is
-  created and no contacts are added twice.
+  the header `Idempotent-Replay: true`. No second campaign is created and no
+  contacts are added twice.
+- The same key with another agent or other people returns `409 conflict`, and
+  nothing is created or added.
 - While the first request is still being answered, the same key returns
-  `409 request_in_progress`. Retry after a moment to get the answer.
+  `409 request_in_progress`. Retry after `Retry-After` seconds to get the
+  answer.
 - A request that fails (any answer other than `2xx`) frees its key, so a
   corrected retry with the same key is treated as new.
 - These keys are separate from the ones you send on

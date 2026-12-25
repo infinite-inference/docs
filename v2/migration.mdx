@@ -246,7 +246,7 @@ snake_case and separates `status` from `ended_reason`.
 | Replay protection | none | reject deliveries more than 300 seconds old |
 | Event ID | none | `id: evt_<ulid>`, dedupe on it |
 | Envelope | `{ metadata, event: { type, data } }` | `{ id, type, created_at, data }` |
-| Retries | — | six attempts over about 36 minutes, then a dead-letter queue we can replay |
+| Retries | — | six attempts over about 36 minutes, then resends for 72 hours |
 
 Point a **new** route at the v2 scheme. The two signatures are not
 interchangeable, and you need both routes while calls run on both versions.
