@@ -153,8 +153,9 @@ you want to.
 When the carrier gives us no verdict at all, we report an unanswered call as
 `failed` with `ended_reason: "no-media"` instead. Both outcomes are free and
 both mean the call did not connect, so treat `no_answer`, `busy`, and `failed`
-with `no-media` as one bucket in your retry logic. See
-[ended reasons](/v2/calls#ended-reasons).
+with `no-media` as one bucket in your retry logic. A call our own line or the
+phone network failed is free too, and says so: `line-failed`, `line-paused` or
+one of the `carrier-` reasons. See [ended reasons](/v2/calls#ended-reasons).
 
 **How do I stop a call I just started?**
 Use [`POST /v2/calls/{id}/abort`](/v2/calls#abort-a-call). It works while the
