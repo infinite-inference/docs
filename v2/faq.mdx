@@ -244,7 +244,7 @@ timestamp and the dot.
 
 **Do you retry failed deliveries?**
 Yes. For a call's `webhook_url`, we make six attempts over roughly 36 minutes,
-then move the event to the dead-letter queue. A destination you
+then keep sending the event for 72 hours. A destination you
 [subscribed](/v2/webhook-subscriptions#deliveries-and-retries) is retried for up
 to 24 hours. Any `2xx` stops the retries. See [retries](/v2/webhooks#retries).
 
@@ -260,9 +260,9 @@ takes one `webhook_url` when you create it, and that keeps working beside them.
 **What if my endpoint is down for an hour?**
 A [destination](/v2/webhook-subscriptions#deliveries-and-retries) is retried for
 up to 24 hours. After that, send a failed delivery again yourself with
-`POST /v2/webhooks/deliveries/{id}/retry`. A call's own `webhook_url` is retried
-for about 36 minutes; then the event goes to the dead-letter queue, and we can
-replay it if you ask. You can also catch up from
+`POST /v2/webhooks/deliveries/{id}/retry`. Events to a call's own `webhook_url`
+are sent again for about three days, so an hour loses nothing. Remember event
+ids for at least 4 days, so a late one is not processed twice. You can also catch up from
 [`GET /v2/calls`](/v2/calls#list-calls).
 
 **How do I find out when something on your side is down?**

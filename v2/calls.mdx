@@ -456,7 +456,9 @@ calling hours and retries. See [Direct calls or campaigns](/v2/calls-or-campaign
 | `403` | `recording_disabled` | `recording_enabled: true` on a workspace whose recording is turned off |
 | `403` | `contract_unavailable` | The call is not covered by an active production contract: `tier` is not your company's plan, or the company has not finished going live. See [setting the tier](/general/tiers#setting-the-tier). |
 | `404` | `not_found` | `agent_id` does not exist in your workspace (including one that exists in someone else's) |
-| `409` | `duplicate_call` | A request with this `Idempotency-Key` is still being processed. See [idempotency](#idempotency). |
+| `409` | `duplicate_call` | A request with this `Idempotency-Key` is still being processed. Honour `Retry-After`. See [idempotency](#idempotency). |
+| `409` | `conflict` | This `Idempotency-Key` was already used for another agent or another person. Nothing was dialled. Use a new key for each call. |
+| `400` | `destination_not_supported` | The number you call from can call India only. Use a number on your own Twilio or Telnyx connection to call another country. |
 | `409` | `number_retired`, `number_resting`, `pool_busy`, `pool_unavailable` | The number or pool you chose cannot place the call right now. Nothing was dialled and no other number was used. `pool_busy` carries `Retry-After`. See [phone numbers and pools](/v2/phone-numbers#errors). |
 | `400` | `invalid_flow` | `agent_id` is a [node-based agent](/v2/node-agents) and your tier's model cannot run flows. The body lists the problem with its path. Nothing was dialled. |
 | `409` | `flow_agent_voice_only` | A text chat (`channel: "text"`) with a node-based agent. Node-based agents run on `phone` and `web`. |
@@ -643,8 +645,8 @@ curl -X POST https://sandbox.voice.miraiminds.co/v2/calls \
   }'
 ```
 
-- It holds 1 to 16,000 characters, the same ceiling as the agent's prompt. A
-  blank or longer prompt returns `400 invalid_request`.
+- It holds 1 to 16,000 characters. The agent's own prompt can be longer, up to
+  48,000. A blank or longer prompt returns `400 invalid_request`.
 - `{{variable}}` placeholders are filled from the call's `variables`, as they
   are in the agent's prompt, and checked by the same rule. If the agent
   declares an `input_schema`, every variable the prompt reads must be declared
@@ -810,15 +812,20 @@ placed, and without the key a retry makes the customer's phone ring twice.
 The replay repeats `events_url` while its token is valid, and leaves it out
 after that. Your API key still opens the [live event stream](/v2/live-events).
 
-The key is scoped to your workspace. Reusing a key with a *different* body still
-replays the original response, so pick keys that are unique per intended call.
+The key is scoped to your workspace, so pick keys that are unique per intended
+call. A key belongs to one agent and one person: using it again with another
+`agent_id` or `to` returns `409 conflict`, and no call is placed. Any other
+difference in the body still replays the original response.
 
 There is one window where a reused key does not replay: while the **first**
 request with that key is still being processed, there is no stored response to
 replay yet, so the second request gets
 [`409 duplicate_call`](/v2/errors#error-codes). It means the first request is
-already in flight and no second call was placed. Retry a moment later to get the
-original response, or wait for the webhook.
+already in flight and no second call was placed. Retry after `Retry-After`
+seconds to get the original response, or wait for the webhook.
+
+If your connection drops while the first request is being processed, we still
+finish it. The same key then returns that call.
 
 ---
 
@@ -1145,6 +1152,12 @@ GET /v2/calls
 Your calls, newest created first, inbound and outbound together. Each item is
 the same [call object](#the-call-object) that
 [`GET /v2/calls/{id}`](#get-a-call) returns.
+
+<Tip>
+**To keep a copy of your calls in your own system**, don't read the whole list
+again and again. Take the calls as they end from a [webhook](/v2/webhooks), or
+ask only for [what changed](#sync-what-changed) with `updated_from`.
+</Tip>
 
 The list has no row cap and no time cut-off. It holds your newest 100,000
 calls; read an older call by its id. For a bulk file, use

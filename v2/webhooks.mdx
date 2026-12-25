@@ -771,32 +771,57 @@ Keep it synced with NTP.
 
 ### Rotating the secret
 
-Ask ops to rotate it. During rotation, the old and the new secret are both
-valid for a short overlap, so verify against a list:
+If your Call webhook secret has leaked, change it yourself: open
+**Developers → API keys** and click **Change secret**, or send:
+
+```bash
+curl -X POST https://sandbox.voice.miraiminds.co/v2/webhooks/call-secret/rotate \
+  -H "Authorization: Bearer sk_live_YOUR_API_KEY"
+```
+
+```json Response
+{
+  "object": "call_webhook_secret",
+  "signing_secret": "whsec_…",
+  "activates_at": "2026-12-25T07:00:00Z",
+  "signed_with": "api_key"
+}
+```
+
+The new secret is in this answer only. We sign with the old one until
+`activates_at`, five minutes later, and with the new one after that. So add the
+new secret to your server first, accept both, and remove the old one once the
+new one is active:
 
 ```python
 def verify_any(raw_body, header, secrets):
     return any(verify_signature(raw_body, header, s) for s in secrets)
 ```
 
+Your API keys do not change. Every key and every
+[sub-workspace](/v2/sub-workspaces) of the workspace shares this secret, so send
+the request without the `Mirai-Workspace` header. While a change is waiting,
+another one returns `409 rotation_pending`.
+
 ---
 
 ## Retries
 
 A delivery succeeds on any `2xx`. We retry anything else, including a `4xx`, a
-`5xx`, a timeout, a TLS error or a DNS failure. You get **six attempts with
-exponential backoff over roughly 36 minutes**. The first fires immediately, and
-the gaps widen up to a half-hour cap.
+`5xx`, a timeout, a TLS error or a DNS failure:
 
-Design for the whole window. The individual delays are an implementation detail
-that we tune, so do not build around them. What we guarantee is that a brief
-outage on your side will not lose the event, and that an endpoint that is down
-for the whole 36 minutes will lose it.
+| When | What we do |
+| :--- | :--- |
+| First 36 minutes or so | Six attempts. The first is immediate, and the gaps grow. |
+| Next 72 hours | We send the event again every 5 minutes for the first hour, then every 30 minutes. An event your server refuses with a `4xx` waits longer each time. |
+| After that | We stop. The event is kept for 30 days, and you can [send it to another address](#a-wrong-address). |
 
-After the sixth attempt, the event goes to a dead-letter queue (DLQ), and we can
-replay it from there. A replayed event is byte-identical to the original,
-including its `id`. It carries a fresh `t` and `v1`, so it passes your window
-check.
+So the same event can arrive **more than three days** after the call, and an
+outage of a day on your side loses nothing. The exact delays may change, so do
+not build around them.
+
+Every resend has the same `id` and the same event. It carries a fresh `t` and
+`v1`, so it passes your window check.
 
 Some consequences to plan for:
 
@@ -806,12 +831,44 @@ Some consequences to plan for:
 - **Slow endpoints get retried.** If your handler takes longer than our client
   timeout, we treat it as a failure and send again. Acknowledge first and do the
   work afterwards.
+- **Old progress is not sent late.** Once the end of a call has reached you, we
+  no longer send its earlier events, such as `call.started`.
 - **A `401` from your signature check is a retryable failure to us.** We do
   this on purpose, so that a transient secret-loading bug on your side does not
   lose the event.
   Every attempt is listed in the console under **Webhooks**, in the
   **Call webhook_url** panel. For a failed check, see
   [A webhook failed its signature check](/v2/webhook-secrets#a-webhook-failed-its-signature-check).
+
+### A wrong address
+
+A call's events go to the `webhook_url` the call was made with. If that address
+was wrong, correcting it on your campaign or in your code changes only new
+calls. To get the events that already failed, send them to the right address.
+
+First check the new address. This sends it one signed example event and shows
+what your server answered:
+
+```bash
+curl -X POST https://sandbox.voice.miraiminds.co/v2/webhooks/call-deliveries/test \
+  -H "Authorization: Bearer sk_live_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "url": "https://example.com/mirai/webhook" }'
+```
+
+Then move the waiting events:
+
+```bash
+curl -X POST https://sandbox.voice.miraiminds.co/v2/webhooks/call-deliveries/resend \
+  -H "Authorization: Bearer sk_live_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "from_url": "https://example.com/", "to_url": "https://example.com/mirai/webhook" }'
+```
+
+This covers events still being sent and events we stopped sending in the last
+30 days. They arrive at about 100 a minute. `GET` on the same path lists your
+orders, with the number of events each one `moved`. In the console, open
+**Webhooks** and click **Fix the address** beside the failing `webhook_url`.
 
 ## Linking an event to your own records
 
@@ -848,16 +905,16 @@ Assume at-least-once delivery. Dedupe on `id`:
 <Tabs>
   <Tab title="Python">
     ```python
-    # Redis SETNX with a TTL longer than the full retry schedule (~36 min).
+    # Redis SETNX. Keep the id for 4 days: a resend can come 3 days later.
     def already_processed(event_id: str) -> bool:
-        return not redis.set(f"mirai:evt:{event_id}", "1", nx=True, ex=86_400)
+        return not redis.set(f"mirai:evt:{event_id}", "1", nx=True, ex=4 * 86_400)
     ```
   </Tab>
   <Tab title="Node.js">
     ```javascript
-    // Redis SETNX with a TTL longer than the full retry schedule (~36 min).
+    // Redis SETNX. Keep the id for 4 days: a resend can come 3 days later.
     async function alreadyProcessed(eventId) {
-      const set = await redis.set(`mirai:evt:${eventId}`, "1", "NX", "EX", 86_400);
+      const set = await redis.set(`mirai:evt:${eventId}`, "1", "NX", "EX", 4 * 86_400);
       return set === null;
     }
     ```
@@ -894,6 +951,6 @@ curl -X POST http://localhost:3000/mirai/webhook \
 - [ ] Endpoint is public HTTPS and returns 2xx in well under a second.
 - [ ] Signature verified against the **raw** body, in constant time.
 - [ ] Timestamp window enforced at 300 seconds.
-- [ ] Events deduped on `id`.
+- [ ] Events deduped on `id`, remembered for at least 4 days.
 - [ ] Unknown `type` values ignored, not crashed on.
 - [ ] Handler does no slow work inline. It enqueues the work and returns.
