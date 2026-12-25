@@ -182,6 +182,14 @@
               "GET /v2/agents/{agent_id}/home/live",
               "GET /v2/agents/{agent_id}/home/calls",
               "GET /v2/agents/{agent_id}/export",
+              "GET /v2/agents/{agent_id}/rules",
+              "PUT /v2/agents/{agent_id}/rules",
+              "POST /v2/agents/{agent_id}/outbound/hold",
+              "POST /v2/agents/{agent_id}/outbound/resume",
+              "POST /v2/agents/{agent_id}/outbound/clear",
+              "POST /v2/agents/{agent_id}/home/notes/{note_key}/dismiss",
+              "GET /v2/company",
+              "PUT /v2/company",
               "GET /v2/agents/schema",
               "DELETE /v2/agents/{agent_id}"
             ]
@@ -194,6 +202,7 @@
               "GET /v2/calls/{call_id}",
               "GET /v2/calls",
               "GET /v2/calls/summary",
+              "GET /v2/account/refusals",
               "GET /v2/calls/export",
               "GET /v2/insights",
               "GET /v2/calls/{call_id}/events",
@@ -206,8 +215,7 @@
               "GET /v2/calls/{call_id}/analysis",
               "POST /v2/calls/{call_id}/analysis/retry",
               "POST /v2/calls/{call_id}/analysis/delivery/retry",
-              "POST /v2/calls/{call_id}/post_call/rerun",
-              "GET /v2/account/refusals"
+              "POST /v2/calls/{call_id}/post_call/rerun"
             ]
           },
           {
@@ -252,6 +260,7 @@
           {
             "group": "Campaigns",
             "pages": [
+              "POST /v2/campaigns/estimate",
               "POST /v2/campaigns",
               "POST /v2/campaigns/{campaign_id}/contacts",
               "DELETE /v2/campaigns/{campaign_id}/contacts/{contact_id}",
@@ -265,6 +274,11 @@
               "POST /v2/campaigns/{campaign_id}/pause",
               "POST /v2/campaigns/{campaign_id}/resume",
               "GET /v2/campaigns/{campaign_id}/history",
+              "GET /v2/campaigns/{campaign_id}/next-steps",
+              "GET /v2/campaigns/{campaign_id}/people",
+              "GET /v2/campaigns/{campaign_id}/overview",
+              "GET /v2/campaigns/{campaign_id}/results",
+              "GET /v2/campaigns/{campaign_id}/callbacks",
               "GET /v2/campaigns/{campaign_id}/warnings",
               "POST /v2/campaigns/{campaign_id}/contacts/{contact_id}/retry",
               "GET /v2/campaigns/{campaign_id}/contacts/{contact_id}/attempts",
@@ -298,6 +312,7 @@
               "POST /v2/phone-numbers",
               "POST /v2/phone-numbers/bulk",
               "GET /v2/phone-numbers",
+              "GET /v2/phone-numbers/advice",
               "GET /v2/phone-numbers/{phone_number_id}",
               "PATCH /v2/phone-numbers/{phone_number_id}",
               "POST /v2/phone-numbers/{phone_number_id}/activate",
@@ -325,6 +340,9 @@
               "GET /v2/telephony/requirements",
               "GET /v2/business-verification",
               "PUT /v2/business-verification",
+              "POST /v2/business-verification/carriers/refresh",
+              "POST /v2/business-verification/aadhaar",
+              "POST /v2/business-verification/aadhaar/complete",
               "DELETE /v2/business-verification/documents",
               "POST /v2/business-verification/invite",
               "POST /v2/business-verification/invite/resend",
@@ -352,6 +370,50 @@
             ]
           },
           {
+            "group": "Knowledge bases",
+            "pages": [
+              "GET /v2/knowledge-bases",
+              "POST /v2/knowledge-bases",
+              "GET /v2/knowledge-bases/provided",
+              "GET /v2/knowledge-bases/{id}",
+              "PATCH /v2/knowledge-bases/{id}",
+              "DELETE /v2/knowledge-bases/{id}",
+              "POST /v2/knowledge-bases/{id}/search",
+              "GET /v2/knowledge-bases/{id}/chunks",
+              "GET /v2/knowledge-bases/{id}/sources",
+              "POST /v2/knowledge-bases/{id}/sources",
+              "GET /v2/knowledge-bases/{id}/sources/{source_id}",
+              "POST /v2/knowledge-bases/{id}/sources/{source_id}/sync",
+              "DELETE /v2/knowledge-bases/{id}/sources/{source_id}"
+            ]
+          },
+          {
+            "group": "Custom voices",
+            "pages": [
+              "GET /v2/custom-voices",
+              "POST /v2/custom-voices",
+              "GET /v2/custom-voices/{id}",
+              "PATCH /v2/custom-voices/{id}",
+              "POST /v2/custom-voices/{id}/preview",
+              "DELETE /v2/custom-voices/{id}"
+            ]
+          },
+          {
+            "group": "Voice clone requests",
+            "pages": [
+              "GET /v2/voice-clones",
+              "POST /v2/voice-clones",
+              "GET /v2/voice-clones/{id}",
+              "PATCH /v2/voice-clones/{id}",
+              "POST /v2/voice-clones/{id}/files",
+              "PUT /v2/voice-clones/{id}/files/{file_id}/chunks/{index}",
+              "POST /v2/voice-clones/{id}/files/{file_id}/complete",
+              "DELETE /v2/voice-clones/{id}/files/{file_id}",
+              "POST /v2/voice-clones/{id}/submit",
+              "DELETE /v2/voice-clones/{id}"
+            ]
+          },
+          {
             "group": "Transcriptions",
             "pages": [
               "POST /v2/transcriptions",
@@ -376,6 +438,14 @@
               "GET /v2/tts/requests",
               "GET /v2/tts/requests/{tts_request_id}",
               "POST /v2/tts/stream/tokens"
+            ]
+          },
+          {
+            "group": "Language model",
+            "pages": [
+              "POST /v2/chat/completions",
+              "GET /v2/models",
+              "GET /v2/models/{id}"
             ]
           },
           {
@@ -421,8 +491,14 @@
               "GET /v2/calls/{call_id}/handoffs",
               "GET /v2/calls/{call_id}/handoffs/{handoff_id}",
               "GET /v2/handoffs",
+              "POST /v2/calls/{call_id}/handoffs/{handoff_id}/confirm",
+              "POST /v2/calls/{call_id}/handoffs/{handoff_id}/decline",
               "POST /v2/calls/{call_id}/handoffs/{handoff_id}/cancel",
-              "POST /v2/calls/{call_id}/handoffs/{handoff_id}/end"
+              "POST /v2/calls/{call_id}/handoffs/{handoff_id}/end",
+              "GET /v2/campaigns/{campaign_id}/handoffs",
+              "GET /v2/campaigns/{campaign_id}/handoffs/summary",
+              "GET /v2/campaigns/{campaign_id}/handoffs/{handoff_id}",
+              "PUT /v2/campaigns/{campaign_id}/handoffs/{handoff_id}/disposition"
             ]
           },
           {
@@ -431,6 +507,38 @@
               "POST /v2/calls/{call_id}/transfer",
               "GET /v2/calls/{call_id}/transfers",
               "GET /v2/calls/{call_id}/transfers/{transfer_id}"
+            ]
+          },
+          {
+            "group": "Facebook lead forms",
+            "pages": [
+              "GET /v2/lead-forms",
+              "GET /v2/lead-forms/pages/{lead_page_id}/forms",
+              "PUT /v2/lead-forms/pages/{lead_page_id}/caller",
+              "PUT /v2/lead-forms/pages/{lead_page_id}/forms",
+              "PUT /v2/lead-forms/pages/{lead_page_id}/forms/{lead_form_id}",
+              "POST /v2/lead-forms/pages/{lead_page_id}/forms/{lead_form_id}/pause",
+              "POST /v2/lead-forms/pages/{lead_page_id}/forms/{lead_form_id}/resume",
+              "POST /v2/lead-forms/pages/{lead_page_id}/forms/{lead_form_id}/test",
+              "GET /v2/lead-forms/pages/{lead_page_id}/leads",
+              "GET /v2/lead-forms/pages/{lead_page_id}/leads/{lead_id}",
+              "POST /v2/lead-forms/pages/{lead_page_id}/refresh",
+              "DELETE /v2/lead-forms/pages/{lead_page_id}"
+            ]
+          },
+          {
+            "group": "Shopify",
+            "pages": [
+              "GET /v2/shopify",
+              "POST /v2/shopify/connect",
+              "PUT /v2/shopify/secret",
+              "PUT /v2/shopify/flows/{shopify_flow}",
+              "POST /v2/shopify/flows/{shopify_flow}/test",
+              "POST /v2/shopify/flows/{shopify_flow}/pause",
+              "POST /v2/shopify/flows/{shopify_flow}/resume",
+              "PUT /v2/shopify/checkout-app-carts",
+              "GET /v2/shopify/activity",
+              "DELETE /v2/shopify"
             ]
           },
           {
@@ -467,8 +575,20 @@
             ]
           },
           {
+            "group": "Support",
+            "pages": [
+              "POST /v2/support/ask",
+              "POST /v2/support/requests",
+              "GET /v2/support/requests",
+              "GET /v2/support/requests/{support_ref}",
+              "POST /v2/support/requests/{support_ref}/replies",
+              "POST /v2/support/requests/{support_ref}/solve"
+            ]
+          },
+          {
             "group": "Status",
             "pages": [
+              "GET /v2/status/platform",
               "GET /v2/status/incidents",
               "GET /v2/status/incidents/{incident_id}"
             ]
