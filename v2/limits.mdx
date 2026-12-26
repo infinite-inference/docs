@@ -14,7 +14,7 @@ Limits are per **secret key**. Requests you send for a
 | Limit | Pilot default | Applies to | Over the limit |
 | :--- | :--- | :--- | :--- |
 | Request rate | 10 requests/second, burst 20 | all `/v2/*` endpoints | `429 rate_limited` |
-| Concurrent live calls | 5 | calls in `dialing` or `in_progress`, and open [Realtime sessions](/v2/realtime#limits) | the call **queues**; a Realtime session is refused with `429 concurrency_limit` |
+| Concurrent live calls | 10 included **per workspace** | calls in `dialing` or `in_progress`, and open [Realtime sessions](/v2/realtime#limits) | the call runs on spare capacity, or **queues** when there is none; a Realtime session is then refused with `429 concurrency_limit` |
 | Queue depth | 500 | calls accepted and not yet ended | `429 rate_limited` |
 | TTS requests in flight | 10 **per workspace** | `/v1/audio/speech`, `/v2/tts`, and each sentence being synthesised on a TTS stream | HTTP: `429 at_capacity`. Stream: the sentence waits up to 3 seconds, then `error` `at_capacity`. |
 | Open TTS streams | 200 **per workspace** | WebSockets on `/v1/audio/speech/stream` | `429 at_capacity` with `Retry-After: 5` |
@@ -33,8 +33,9 @@ Limits are per **secret key**. Requests you send for a
 
 The numbers above are the defaults a new pilot key is issued with, and yours
 may differ. [Confirm your actual ceilings with us](mailto:help@miraiminds.co?subject=My%20limits) before you
-size a campaign. Higher concurrency only needs a provisioning change, so ask for
-it.
+size a campaign. Your calls at once are on
+[Billing](https://console.voice.miraiminds.co/#/billing), where you can also ask
+for more.
 </Warning>
 
 ### Request rate
@@ -74,14 +75,17 @@ table above, also answered `429` with `Retry-After`.
 
 ### Concurrency
 
-**Call** concurrency does **not** produce a `429`. A `POST /v2/calls` beyond
-your concurrent-call ceiling is still accepted with `202`. It waits in `queued`
-until a slot frees and then dials, so no call is rejected or lost. On the call
+Every plan includes 10 calls at once. Calls above that run too when the platform
+has spare capacity, which isn't guaranteed at busy times.
+
+**Call** concurrency does **not** produce a `429`. A `POST /v2/calls` with no
+free slot is still accepted with `202`. It waits in `queued` until a slot frees
+and then dials, so no call is rejected for concurrency. On the call
 path, `429` is request-rate only. ([Text to speech](#text-to-speech) over HTTP
 and [Realtime sessions](/v2/realtime#limits) are the exceptions: they have no
 queue, so they refuse instead.)
 
-So the ceiling paces your calls instead of refusing them. That has two
+So a full workspace paces your calls instead of refusing them. That has two
 consequences:
 
 - A queued call's phone rings later than you asked. If a call is only useful
