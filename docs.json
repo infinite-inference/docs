@@ -75,6 +75,7 @@
               "v2/ask-the-team",
               "v2/call-reports",
               "v2/web-calls",
+              "v2/person-calls",
               "v2/realtime",
               "v2/campaigns",
               "v2/incoming-campaigns",

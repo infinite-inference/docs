@@ -1,0 +1,462 @@
+---
+title: "Call a customer yourself"
+sidebarTitle: "Person calls"
+description: "Let someone on your team talk to a customer from your business number, from their phone or your web page, with no voice agent on the call."
+---
+
+A **person call** connects someone on your team to one of your customers. No
+voice agent is on the call. The customer always sees your business number, never
+your teammate's own.
+
+There are two ways for your teammate to talk:
+
+| `teammate.via` | How it works |
+| :--- | :--- |
+| `phone` | We ring your teammate's phone. When they pick up, we ring the customer and connect the two. |
+| `browser` | Your teammate talks from your web page, with its microphone and speakers. We ring the customer as soon as the page has joined. |
+
+If your teammate doesn't pick up, or no page joins, the customer is never
+called. The call appears with your other calls: who called, how long they
+talked, and the recording and transcript if you asked for them.
+
+<Note>
+Person calls are switched on per workspace. `GET /v2/calls/person` tells you
+whether yours has them. Until then `POST /v2/calls/person` answers
+`403 person_calls_off`.
+</Note>
+
+## Before you start
+
+- **A number of your own.** The call goes out from a [number](/v2/phone-numbers)
+  in your workspace, not from the shared trial line.
+- **An Indian customer.** You can call +91 numbers, from 9 AM to 9 PM IST.
+- **An API key**, kept on your server. A page never needs it.
+
+`GET /v2/calls/person` shows what your workspace can do now:
+
+```bash
+curl https://sandbox.voice.miraiminds.co/v2/calls/person \
+  -H "Authorization: Bearer sk_live_YOUR_API_KEY"
+```
+
+```json title="200 OK"
+{
+  "object": "person_calls",
+  "phone": true,
+  "browser": true,
+  "max_live": 5,
+  "per_minute": 10,
+  "max_duration_secs": 3600,
+  "numbers": [
+    { "id": "phn_01K8C4R7T9V1X3Z5B7D9F1H3K5", "phone_number": "+918000000001" }
+  ]
+}
+```
+
+`numbers` lists the numbers you can call from. `max_live` is how many person
+calls can run at once, and `per_minute` is how many you can start in a minute.
+
+---
+
+## From your teammate's phone
+
+```http
+POST /v2/calls/person
+```
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl -X POST https://sandbox.voice.miraiminds.co/v2/calls/person \
+      -H "Authorization: Bearer sk_live_YOUR_API_KEY" \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: ticket-8812-call-1" \
+      -d '{
+        "to": "+919876543210",
+        "phone_number_id": "phn_01K8C4R7T9V1X3Z5B7D9F1H3K5",
+        "teammate": { "via": "phone", "number": "+919812345678", "name": "Asha" },
+        "metadata": { "ticket": "8812" }
+      }'
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    import os, httpx
+
+    r = httpx.post(
+        "https://sandbox.voice.miraiminds.co/v2/calls/person",
+        headers={
+            "Authorization": f"Bearer {os.environ['MIRAI_API_KEY']}",
+            "Idempotency-Key": "ticket-8812-call-1",
+        },
+        json={
+            "to": "+919876543210",
+            "phone_number_id": "phn_01K8C4R7T9V1X3Z5B7D9F1H3K5",
+            "teammate": {"via": "phone", "number": "+919812345678", "name": "Asha"},
+            "metadata": {"ticket": "8812"},
+        },
+        timeout=30,
+    )
+    call = r.json()
+    if r.status_code != 202:
+        raise RuntimeError(f"{call['error']['code']}: {call['error']['message']}")
+    print(call["id"])
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    ```javascript
+    const res = await fetch("https://sandbox.voice.miraiminds.co/v2/calls/person", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.MIRAI_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": "ticket-8812-call-1",
+      },
+      body: JSON.stringify({
+        to: "+919876543210",
+        phone_number_id: "phn_01K8C4R7T9V1X3Z5B7D9F1H3K5",
+        teammate: { via: "phone", number: "+919812345678", name: "Asha" },
+        metadata: { ticket: "8812" },
+      }),
+    });
+    const call = await res.json();
+    if (!res.ok) throw new Error(`${call.error.code}: ${call.error.message}`);
+    console.log(call.id);
+    ```
+  </Tab>
+</Tabs>
+
+```json title="202 Accepted"
+{
+  "id": "call_01K8D9A3C5E7G9J1M3P5R7T9V1",
+  "object": "call",
+  "kind": "person",
+  "status": "queued",
+  "direction": "outbound",
+  "from": "+918000000001",
+  "to": "+919876543210",
+  "teammate": { "via": "phone", "name": "Asha", "number": "+919812345678" },
+  "metadata": { "ticket": "8812" },
+  "events_url": "https://sandbox.voice.miraiminds.co/v2/calls/call_01K8D9A3C5E7G9J1M3P5R7T9V1/events?token=ZXZlbnRzLXRva2VuLWV4YW1wbGU"
+}
+```
+
+The response is an ordinary [call object](/v2/calls#the-call-object), shortened
+here, with `kind: "person"` and `teammate`. `agent_id` is empty.
+
+### Request
+
+| Field | Required | Description |
+| :--- | :--- | :--- |
+| `to` | yes | The customer's number, in E.164. |
+| `phone_number_id` | if you have several | The number the customer sees, one of `numbers`. You can leave it out when your workspace has only one. |
+| `teammate.via` | yes | `phone` or `browser`. |
+| `teammate.number` | `phone` only | Your teammate's own phone, an Indian number in E.164. |
+| `teammate.name` | no | Shown with the call in your call list. Up to 80 characters. |
+| `record` | no | `true` records the call and adds a transcript and a summary. Default `false`. See [recording](#recording). |
+| `max_duration_secs` | no | The longest the call can last, up to 3600. Default `1800`. On a call of three minutes or more, both sides are told a minute before the end. |
+| `metadata` | no | Your own identifiers, returned with the call and its webhooks. |
+| `webhook_url` | no | Where this call's events go. |
+
+Send an `Idempotency-Key`. A repeated request with the same key returns the
+same call and rings nobody twice.
+
+To call for a [sub-workspace](/v2/sub-workspaces), add the `Mirai-Workspace`
+header. The call then uses that customer's numbers, wallet and call list.
+
+---
+
+## From your web page
+
+Your server places the call and passes the answer to the page. The page adds
+one script, asks for the microphone and joins. The page never sees your API key.
+
+```mermaid
+sequenceDiagram
+    participant Page as Your page
+    participant Server as Your server
+    participant API as Voice Infra
+    participant Customer
+
+    Page->>Page: microphone on
+    Page->>Server: call this customer
+    Server->>API: POST /v2/calls/person (via browser)
+    API-->>Server: 202 {join, events_url}
+    Server-->>Page: join, events_url
+    Page->>API: join
+    API->>Customer: rings, from your number
+    Customer-->>API: picks up
+    Note over Page,Customer: they talk
+```
+
+### 1. Your server
+
+<Tabs>
+  <Tab title="Node.js">
+    ```javascript
+    import express from "express";
+    const app = express();
+    app.use(express.json(), express.static("public"));
+
+    app.post("/call", async (req, res) => {
+      // Check who is asking, and look the number up yourself: a page
+      // should send you a customer's ID, never decide the number.
+      const customer = await customers.find(req.body.customer_id);
+      const r = await fetch("https://sandbox.voice.miraiminds.co/v2/calls/person", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.MIRAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          to: customer.phone,
+          phone_number_id: process.env.MIRAI_NUMBER_ID,
+          teammate: { via: "browser", name: req.body.name },
+        }),
+      });
+      const call = await r.json();
+      if (!r.ok) return res.status(r.status).json(call);
+      res.json({ join: call.join, events_url: call.events_url });
+    });
+    app.listen(3000);
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    import os, httpx
+    from fastapi import FastAPI, Request
+    from fastapi.responses import JSONResponse
+
+    app = FastAPI()
+
+    @app.post("/call")
+    async def call(request: Request):
+        # Check who is asking, and look the number up yourself: a page
+        # should send you a customer's ID, never decide the number.
+        body = await request.json()
+        customer = await find_customer(body["customer_id"])
+        async with httpx.AsyncClient(timeout=30) as http:
+            r = await http.post(
+                "https://sandbox.voice.miraiminds.co/v2/calls/person",
+                headers={"Authorization": f"Bearer {os.environ['MIRAI_API_KEY']}"},
+                json={"to": customer.phone,
+                      "phone_number_id": os.environ["MIRAI_NUMBER_ID"],
+                      "teammate": {"via": "browser", "name": body["name"]}},
+            )
+        out = r.json()
+        if r.status_code != 202:
+            return JSONResponse(out, r.status_code)
+        return {"join": out["join"], "events_url": out["events_url"]}
+    ```
+  </Tab>
+</Tabs>
+
+The `202` is the same as for a phone, plus `join`:
+
+```json
+{
+  "join": {
+    "ws_url": "wss://sandbox.voice.miraiminds.co/v2/calls/call_01K8D9A3C5E7G9J1M3P5R7T9V1/join?token=am9pbi10b2tlbi1leGFtcGxl",
+    "expires_at": "2026-12-26T06:01:00Z"
+  }
+}
+```
+
+The page has 60 seconds to join.
+
+<Warning>
+**`join` opens this one call to anyone who has it.** Send it only to the page
+your teammate is on, over HTTPS, and keep it out of logs. It does nothing else:
+it can't place a call or read your workspace.
+</Warning>
+
+### 2. Your page
+
+This is the whole page:
+
+```html title="public/call.html"
+<!doctype html>
+<meta name="viewport" content="width=device-width">
+<title>Call a customer</title>
+<p id="state">Ready</p>
+<button id="call">Call</button>
+<button id="mute" hidden>Mute</button>
+<button id="end" hidden>Hang up</button>
+
+<script src="https://console.voice.miraiminds.co/static/mirai-call.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const WORDS = { joining: "Connecting…", ringing: "Ringing…", live: "On the call", reconnecting: "Reconnecting…" };
+  let phone;
+
+  function onState(state, detail) {
+    const over = state === "over";
+    $("state").textContent = over ? `Call ended (${detail.reason}, ${detail.secs} s)` : WORDS[state];
+    $("call").hidden = !over;
+    $("mute").hidden = $("end").hidden = over;
+  }
+
+  $("call").onclick = async () => {
+    try {
+      phone = await MiraiCall.ready({ onState });           // asks for the microphone
+    } catch (e) {
+      return ($("state").textContent = e.code);             // such as microphone_blocked
+    }
+    const res = await fetch("/call", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ customer_id: "cus_2041", name: "Asha" }),
+    });
+    const call = await res.json();
+    if (!res.ok) {
+      phone.close();                                        // lets the microphone go
+      return ($("state").textContent = call.error.message);
+    }
+    phone.join(call);
+  };
+  $("mute").onclick = () => ($("mute").textContent = phone.mute(!phone.muted) ? "Unmute" : "Mute");
+  $("end").onclick = () => phone.hangup();
+</script>
+```
+
+Ask for the microphone first, as above. That way a customer is never rung for a
+page that turns out to have no microphone. Browsers allow a microphone only on
+HTTPS pages and on `localhost`.
+
+### What the script gives you
+
+| | |
+| :--- | :--- |
+| `MiraiCall.supported()` | `false` in a browser that can't make calls. |
+| `await MiraiCall.ready({ onState, onLevel })` | Asks for the microphone and returns a phone, for one call. `onLevel` gets the microphone's level, 0 to 1. |
+| `phone.join(call)` | Joins. Pass the object with `join` and `events_url`. |
+| `phone.mute(true)` | Mutes or unmutes, and returns what it is now. |
+| `phone.hangup()` | Ends the call for both sides. |
+| `phone.close()` | Lets the microphone go, if you aren't going to call after all. |
+
+`onState(state, detail)` is called as the call moves on:
+
+| State | Meaning |
+| :--- | :--- |
+| `joining` | Opening the line. |
+| `ringing` | Your teammate is on, and the customer's phone is ringing. They hear it ring. |
+| `live` | The customer picked up. `detail.at` is when. |
+| `reconnecting` | The page lost its network. The call waits up to 10 seconds for it. |
+| `over` | The call ended. `detail.reason` is the [reason](#how-a-call-ends) and `detail.secs` is how long they talked. |
+
+`ready` fails with one of these codes: `microphone_blocked`, `no_microphone`,
+`microphone_failed`, `needs_https`, `not_supported`, `sound_failed`.
+
+### If the page closes or the network drops
+
+- **The page is closed or reloaded:** the call ends at once.
+- **The network drops:** the script joins the same call again by itself. After
+  10 seconds without the page, the customer is told the call is ending.
+- **The page is opened twice:** the newest one has the call.
+
+### Without the script
+
+`join.ws_url` is a WebSocket. Use it directly if you handle audio yourself.
+
+| Direction | Message | Content |
+| :--- | :--- | :--- |
+| Page → us | Binary | The microphone: 48,000 Hz, 16-bit signed little-endian, mono, no header, 20 ms per message (1,920 bytes). |
+| Us → page | Binary | The customer, in the same format. |
+| Us → page | `{"event":"waiting"}` | The call is waiting for a line. |
+| Us → page | `{"event":"joined"}` | You are on. The customer is rung now. |
+| Us → page | `{"event":"clear"}` | Drop the audio you have queued but not played. |
+| Us → page | `{"event":"refused","code":"…"}` | `bad_token`, `join_expired`, `call_over` or `not_ready`. |
+| Us → page | `{"event":"ended"}` | The call is over. |
+| Page → us | `{"event":"hangup"}` | Ends the call now. |
+
+If the socket closes without `ended`, open the same address again within
+10 seconds to go on with the call.
+
+---
+
+## Follow the call
+
+The call's [live events](/v2/live-events) and its `webhook_url` carry these, in
+this order:
+
+| Event | When |
+| :--- | :--- |
+| `call.teammate.ringing` | Your teammate's phone is ringing. Not sent for a browser. |
+| `call.teammate.joined` | Your teammate is on. |
+| `call.customer.ringing` | The customer's phone is ringing. |
+| `call.started` | The customer picked up. |
+| `call.ended` on live events, `call.completed`, `call.failed` or `call.aborted` as a [webhook](/v2/webhooks) | The call is over. |
+
+[`GET /v2/calls/{id}`](/v2/calls#get-a-call) returns the call, and
+`GET /v2/calls?kind=person` lists only person calls. To end one from your
+server, use [`POST /v2/calls/{id}/abort`](/v2/calls#abort-a-call). Live control,
+transfer and takeover are refused, because there is no agent.
+
+### How a call ends
+
+| What happened | `status` | `ended_reason` |
+| :--- | :--- | :--- |
+| Your teammate didn't pick up, or no page joined | `no_answer` | `teammate-did-not-answer` |
+| Your teammate was busy or declined | `busy` | `teammate-busy` |
+| Your teammate's phone couldn't be rung | `failed` | `teammate-not-reached` |
+| Your teammate hung up before the customer picked up | `aborted` | `teammate-ended-call` |
+| Your teammate hung up after they talked | `completed` | `teammate-ended-call` |
+| The customer didn't answer, was busy or hung up | as on any call | [as on any call](/v2/calls#ended-reasons) |
+
+In the first three, the customer was never called.
+
+<Note>
+A voicemail that answers your teammate's phone counts as a pick-up, and the
+customer is then rung. Ask teammates to turn voicemail off on the phone they
+use for these calls.
+</Note>
+
+---
+
+## Recording
+
+Set `record: true` to keep a recording, a transcript and a summary. Both sides
+hear a short notice that the call is recorded. Without it, nothing is recorded.
+
+Read them after the call the same way as for any other call. In the transcript,
+`user` is the customer and `human` is your teammate. If your workspace has
+recording switched off, `record: true` is refused with `403 recording_disabled`.
+
+---
+
+## Rules we apply
+
+We check these before anyone's phone rings:
+
+- **Calling hours.** Customers can be called from 9 AM to 9 PM IST.
+- **Do-not-call.** Neither person can be on your [do-not-call list](/v2/dnc) or
+  have filed a complaint.
+- **One call per customer.** While you talk to a customer, or their phone is
+  ringing, your voice agents and campaigns don't call them. A second person call
+  to them is refused.
+- **Balance.** Your wallet must cover the longest the call can last. Only what
+  you use is charged, and nothing if the customer doesn't pick up.
+
+<Warning>
+Call only people who agreed to hear from you or already deal with you. Who may
+be called, and what must be said when a call is recorded, is your
+responsibility under the rules that apply to your business.
+</Warning>
+
+## Errors
+
+| Status | `error.code` | What to do |
+| :--- | :--- | :--- |
+| `400` | `invalid_request` | Read `error.message`. Often a missing teammate number, or the same number for both people. |
+| `400` | `destination_not_supported` | Only Indian (+91) numbers can be called. |
+| `402` | `insufficient_balance` | [Add credit](/v2/wallet). |
+| `403` | `person_calls_off` | This way of calling isn't switched on for your workspace. Write to us. |
+| `403` | `recording_disabled` | Send `record: false`. |
+| `409` | `customer_on_call` | You are already on a call with this customer. Try again after it. |
+| `409` | `no_own_number` | [Get a number](/v2/phone-numbers) first. |
+| `409` | `number_not_supported` | That number can't connect two people. Pick one from `numbers`. |
+| `422` | `do_not_call` | Don't call this person. |
+| `422` | `outside_calling_hours` | Try again after `Retry-After`. |
+| `429` | `rate_limited`, `concurrency_limit` | You reached `per_minute` or `max_live`. Wait and try again. |
+
+All other codes are in [Errors](/v2/errors).
