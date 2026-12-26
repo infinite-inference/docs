@@ -311,8 +311,8 @@ them.
 **`max_concurrent`** (1 to 50) is this campaign's own ceiling on live calls. It
 is separate from your workspace
 [concurrency and queue-depth limits](/v2/limits), which also apply. Two
-campaigns at `max_concurrent: 20` on a workspace provisioned for 5 concurrent
-calls will share those 5.
+campaigns at `max_concurrent: 20` share the workspace's calls at once: the 10
+your plan includes, and more when the platform has spare capacity.
 
 **`budget_paise`** caps the spend of this campaign alone. When `spent_paise`
 reaches it, the campaign pauses with `budget_exhausted`. Contacts keep their
