@@ -275,10 +275,19 @@ shows live checks of each part. See [Status and incidents](/v2/status).
 ## Limits and compliance
 
 **How many concurrent calls can I run?**
-Every plan includes 10 at once. Calls past that run when there is spare capacity,
-and wait in the queue when there isn't. Ask for more on
-[Billing](https://console.voice.miraiminds.co/#/billing); nothing changes in your
-code. See [Limits](/v2/limits#concurrency).
+Every plan includes 10 at once. As your volume grows we raise it, at no
+additional cost: ask on [Billing](https://console.voice.miraiminds.co/#/billing),
+and nothing changes in your code. Calls past your number run when there is spare
+capacity, and wait in the queue when there isn't. See
+[Limits](/v2/limits#concurrency).
+
+**Can I resell this to my own customers?**
+Yes, on any plan. Use the API, build your own front end under your own brand, and
+sell it at your own price. You don't need a separate reseller plan or permission.
+Your customers' calls are paid from your wallet at your plan's rate. Give each
+customer a [sub-workspace](/v2/sub-workspaces), so their agents, calls and
+numbers stay apart. Consent and do-not-call obligations sit with the business
+placing the calls.
 
 **Do you enforce the 9am to 9pm calling window?**
 Yes. A call to an Indian (+91) number outside 09:00 to 21:00 IST is refused with
