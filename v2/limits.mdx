@@ -13,7 +13,8 @@ Limits are per **secret key**. Requests you send for a
 
 | Limit | Pilot default | Applies to | Over the limit |
 | :--- | :--- | :--- | :--- |
-| Request rate | 10 requests/second, burst 20 | all `/v2/*` endpoints | `429 rate_limited` |
+| Request rate | 10 requests/second, burst 20 | all `/v2/*` endpoints except adding people to a campaign | `429 rate_limited` |
+| Adding people to a campaign | 100 requests/second, burst 1,000 | [`POST /v2/campaigns/{id}/contacts`](/v2/limits#sending-leads-from-a-crm), up to 1,000 people in each request | `429 rate_limited` |
 | Concurrent live calls | 10 included **per workspace** | calls in `dialing` or `in_progress`, and open [Realtime sessions](/v2/realtime#limits) | the call runs on spare capacity, or **queues** when there is none; a Realtime session is then refused with `429 concurrency_limit` |
 | Queue depth | 500 | calls accepted and not yet ended | `429 rate_limited` |
 | TTS requests in flight | 10 **per workspace** | `/v1/audio/speech`, `/v2/tts`, and each sentence being synthesised on a TTS stream | HTTP: `429 at_capacity`. Stream: the sentence waits up to 3 seconds, then `error` `at_capacity`. |
@@ -72,6 +73,23 @@ RateLimit-Reset: 1
 Over the limit you get `429 rate_limited` with `Retry-After`, the seconds until
 the next request fits. Some routes have limits of their own, listed in the
 table above, also answered `429` with `Retry-After`.
+
+### Sending leads from a CRM
+
+Adding people to a campaign has a limit of its own, so a list sent from your CRM
+doesn't use up the requests the rest of your integration needs. You can send
+1,000 requests at once, then 100 a second.
+
+- **One request for the whole list is best.** `contacts` takes up to 1,000 people,
+  so 800 leads fit in a single request.
+- **One request per lead works too**, which is all that many CRMs can do.
+- **On a `429`, nothing was saved.** Wait for `Retry-After` and send that request
+  again. Many CRMs don't retry by themselves, so turn retries on if yours has them.
+- **Check the answer, not only the status.** `contacts_accepted` says how many people
+  were added, and each row in `contacts_rejected` says why it wasn't.
+- **Sending the list again is safe.** A number already in the campaign is a
+  duplicate and isn't called twice. If you send your own `id` for each contact in an
+  always-on campaign, the same `id` is what stops a repeat.
 
 ### Concurrency
 
