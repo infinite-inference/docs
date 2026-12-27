@@ -1658,7 +1658,7 @@
                         "type": "array"
                       },
                       "voice_id": {
-                        "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...) except on channel realtime (422 voice_not_supported). Same as the older voice.voice_id; both with different values is 400.",
+                        "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...). Same as the older voice.voice_id; both with different values is 400.",
                         "minLength": 1,
                         "type": "string"
                       }
@@ -4239,7 +4239,7 @@
                         "type": "array"
                       },
                       "voice_id": {
-                        "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...) except on channel realtime (422 voice_not_supported). Same as the older voice.voice_id; both with different values is 400.",
+                        "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...). Same as the older voice.voice_id; both with different values is 400.",
                         "minLength": 1,
                         "type": "string"
                       }
@@ -17733,7 +17733,7 @@
                               "type": "array"
                             },
                             "voice_id": {
-                              "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...) except on channel realtime (422 voice_not_supported). Same as the older voice.voice_id; both with different values is 400.",
+                              "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...). Same as the older voice.voice_id; both with different values is 400.",
                               "minLength": 1,
                               "type": "string"
                             }
@@ -18347,7 +18347,7 @@
                               "type": "array"
                             },
                             "voice_id": {
-                              "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...) except on channel realtime (422 voice_not_supported). Same as the older voice.voice_id; both with different values is 400.",
+                              "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...). Same as the older voice.voice_id; both with different values is 400.",
                               "minLength": 1,
                               "type": "string"
                             }
@@ -43679,7 +43679,7 @@
             "type": "array"
           },
           "voice_id": {
-            "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...) except on channel realtime (422 voice_not_supported). Same as the older voice.voice_id; both with different values is 400.",
+            "description": "The voice the agent speaks in on this call: one of the voices an agent's voice.voice_id accepts, including your own custom voices (cv_...). Same as the older voice.voice_id; both with different values is 400.",
             "minLength": 1,
             "type": "string"
           }

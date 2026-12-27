@@ -34,7 +34,8 @@ An instant voice speaks on phone calls, campaign calls included, and on
 [streaming socket](/v2/tts-websocket) and the console's **Text to Speech**
 playground, where it is listed under **Your voices**: send its `id` (`cv_…`)
 as `voice`. Text to speech costs the same in your own voice as in a built-in
-one. [Realtime sessions](/v2/realtime) use the built-in voices only.
+one. It also speaks in [Realtime sessions](/v2/realtime): use an agent that has it,
+or send its `id` as `audio.output.voice`.
 
 Text to speech never swaps in another voice. If your voice can't be used for a
 request, for example because it was deleted, the request fails and you are not

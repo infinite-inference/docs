@@ -97,7 +97,7 @@ an hour. See
 | `410` | Gone for good: a call's content deleted after your workspace's [retention period](/v2/limits#workspace-retention-period), or an offline transcript no longer kept. | No. |
 | `413` | The request body, or a file you sent by link, is over the endpoint's limit. | No. Send a smaller request. |
 | `415` | [Speech to text](/v2/stt-quickstart#when-something-fails) could not decode the audio file. | No. Send WAV or a common format. |
-| `422` | Valid request, but no usable result: a call to a number on your [do-not-call list](/v2/dnc), a flow that stayed invalid, a recording with no conversation, or a [Realtime session](/v2/realtime#errors) for an agent with a custom voice. | Not as is. |
+| `422` | Valid request, but no usable result: a call to a number on your [do-not-call list](/v2/dnc), a flow that stayed invalid, or a recording with no conversation. | Not as is. |
 | `426` | A plain HTTP request reached a WebSocket endpoint. | No. Connect with a WebSocket client. |
 | `429` | Request-rate limit, or no capacity (`at_capacity`). Reaching your *call* concurrency limit does not return `429`: those calls queue. A [Realtime session](/v2/realtime#errors) cannot queue, so it gets `429 concurrency_limit`. | Yes, with backoff. |
 | `500` | Our fault. | Yes, with backoff. |
@@ -256,7 +256,6 @@ return, before it starts and while it runs.
 | `missing_api_key` | `401` | The upgrade carried no key. | Send `Authorization: Bearer sk_live_…`, or the key as a subprotocol. |
 | `flow_agent_realtime_unsupported` | `409` | `agent_id` names a [node-based agent](/v2/node-agents). | Use a single-prompt agent, or leave out `agent_id`. |
 | `session_ended` | `409` | The session ended before it started. | Open a new one. |
-| `voice_not_supported` | `422` | The agent speaks in a [custom voice](/v2/custom-voices), which Realtime can't run yet. | Use an agent with a [built-in voice](/v2/voices). |
 | `admission_incomplete` | `502` | The session was admitted but could not start. Nothing was charged. | Try again. |
 | `worker_unavailable` | `503` | No voice worker could take the session. Nothing was charged. | Honour `Retry-After` (1 s). |
 | `start_timeout` | `504` | Setting up the session took longer than about 8 seconds, often because of slow pre-call tools. | Try again. |
