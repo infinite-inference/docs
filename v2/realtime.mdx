@@ -53,7 +53,7 @@ your company has gone live, `sandbox.voice.miraiminds.co` with a sandbox key.
 | Query parameter | Required | What it does |
 | :--- | :--- | :--- |
 | `model` | no | Accepted and ignored. Every session runs Mirai's stack and reports its model as `mira-realtime`. Pipecat adds this parameter itself. |
-| `agent_id` | no | Start from one of your [agents](/v2/agents): its prompt, opening line, tools, voice, languages and [keyterms](#words-to-catch). Without it, the session starts empty and your `session.update` supplies the instructions, tools and voice. Up to 128 characters. Node-based agents are not supported. |
+| `agent_id` | no | Start from one of your [agents](/v2/agents): its prompt, opening line, tools, voice, languages and [keyterms](#words-to-catch). Without it, the session starts empty and your `session.update` supplies the instructions, tools and voice. Up to 128 characters. The agent's knowledge bases are not used, and node-based agents are not supported. |
 | `variables` | no | A JSON object, URL-encoded, up to 8 KB: the values for the agent's `{{placeholders}}`, as for a [call](/v2/calls#variables). Send them when your agent's prompt expects inputs. |
 | `first_message` | no | The [opening line](#opening-line) for this session, URL-encoded, up to 500 characters. It replaces the agent's. |
 | `webhook_url` | no | Where this session's [webhooks](/v2/webhooks) go (`call.started`, `call.completed` and the rest), as for a [call](/v2/calls#create-a-call). An HTTPS URL of up to 2,048 characters, URL-encoded. |
@@ -143,9 +143,10 @@ side, next to each other, and your process only moves audio.
 
 Optional:
     MIRA_AGENT_ID      start from one of your agents (prompt, tools, voice)
-    MIRA_VOICE         a Mirai voice, e.g. anjali (default), ankit, neha, or
-                       one of your own (cv_…)
-    MIRA_LANGUAGE      the language to start in, e.g. hi, en (default: hi)
+    MIRA_VOICE         a Mirai voice, e.g. ankit, or one of your own (cv_…)
+                       (default: the agent's voice, or anjali without an agent)
+    MIRA_LANGUAGE      the language to start in, e.g. hi, en
+                       (default: the agent's, or hi without an agent)
     MIRA_REALTIME_URL  another endpoint (default: production); a sandbox key
                        needs wss://sandbox.voice.miraiminds.co/v2/realtime
 
@@ -205,7 +206,7 @@ async def main():
                 # when you have finished speaking.
                 turn_detection=TurnDetection(),
             ),
-            output=AudioOutput(voice=os.getenv("MIRA_VOICE", "anjali")),
+            output=AudioOutput(voice=os.getenv("MIRA_VOICE") or (None if AGENT_ID else "anjali")),
         ),
     )
 
@@ -216,8 +217,8 @@ async def main():
     )
 
     # The first context runs once the session is configured: the agent speaks
-    # first. An agent with an opening line has already started it, and Mirai
-    # then ignores this request.
+    # first. If the agent has an opening line, that plays instead and this
+    # request is refused with an error that Pipecat ignores.
     context = LLMContext([{"role": "user", "content": "Say hello in one short sentence."}])
     aggregators = LLMContextAggregatorPair(context)
 
@@ -322,7 +323,7 @@ ignored. Any other event type returns an `error` with code `invalid_event`.
 | `response.function_call_arguments.delta`, `response.function_call_arguments.done` | The model called one of your tools. See [tools](#tools). |
 | `response.done` | The reply is finished, with its [turn metrics](#turn-metrics) in `response.metadata`. |
 | `error` | See [errors](#errors). |
-| `mirai.session.applied`, `mirai.turn.metrics` | Only with `mirai_events=1`. See [Mirai events](#mirai-events). |
+| `mirai.session.applied`, `mirai.turn.metrics` | Only when [Mirai events](#mirai-events) are on. |
 
 **Not supported yet**
 
@@ -439,12 +440,14 @@ The language a session starts in is set once:
 2. Otherwise the agent's `language`, when you pass `agent_id`.
 3. Otherwise Hindi.
 
-Which languages the caller can move to depends on how the session started.
-Without `agent_id`, it is all of them. With `agent_id`, it is what the agent
-does [on a call](/v2/agents#fields).
+Without `agent_id`, the caller can move to any of these languages. With
+`agent_id`, it is the agent's `language`, its
+[`secondary_languages`](/v2/agents#fields) and English.
 
-To hold a session to one language, send `"mirai": {"language_switch": false}` or
-turn language switching off on the agent.
+To hold a session to one language, send `"mirai": {"language_switch": false}`,
+or set `language_switch` to `off` in the agent's `features`. Do this when you use
+an [instant voice](/v2/custom-voices#instant-voices), which always speaks the
+language it was made with.
 
 Each turn reports the language the caller was heard in, such as `hi-IN` or
 `gu-IN`. It is `mirai_user_language` in [`response.metadata`](#turn-metrics) and
@@ -485,7 +488,8 @@ replaces it for the session.
 ## Interruptions
 
 When our turn detection hears the caller start speaking over the agent, you
-receive `input_audio_buffer.speech_started`. Every reply still in progress ends
+receive `input_audio_buffer.speech_started`. Unless you turned this off with
+`interrupt_response: false`, every reply still in progress ends
 with `response.done` and status `cancelled` (`status_details.reason` is
 `turn_detected`). Stop playback, then send `conversation.item.truncate` with
 `audio_end_ms`, how much of the reply the caller actually heard. We cut the

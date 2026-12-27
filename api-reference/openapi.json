@@ -51,7 +51,7 @@
     },
     {
       "name": "Phone numbers",
-      "description": "The numbers your agents answer. Each one comes from the **Telephony** section:\n\n* **Rented from Mirai.** Once the rental is active, the number shows up here by itself (`ownership: managed`).\n* **From your own Plivo account.** Connect the account in Telephony, list its numbers, then bring one here with [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number) (`ownership: customer`). Plivo keeps billing you for it.\n* **On your own SIP trunk.** Connect the trunk in Telephony, then add each of its numbers with *Add a number on your SIP trunk* (`provider: sip`). It arrives `ready`: assign an agent and it answers.\n* **From your own Twilio account.** Connect the account in Telephony, list its numbers, then add one with *Add a number from your Twilio account*. It arrives `ready`, and Twilio keeps billing you for it. Its `provider` reads `sip` (Mirai runs it on a SIP trunk in your Twilio account); its `connection_id` is the Twilio connection.\n* **From your own Tata Smartflo account.** Connect the account in the console (Phone numbers → Accounts), then add many of its numbers at once with [Add numbers from your Tata Smartflo account](/api-reference/phone-numbers/add-numbers-from-your-tata-smartflo-account) (`provider: smartflo`). They take calls in only for now.\n\nAfter that it's two steps, in this order: [Assign an agent](/api-reference/phone-numbers/assign-an-agent) (who answers), then [Turn on incoming calls](/api-reference/phone-numbers/turn-on-incoming-calls). `state` is `imported` until calls are on and `ready` after; `error` means the last attempt to turn calls on failed, and `setup_error` says why.\n\nEvery change sends the number's current `version`, and each change raises it by one. If you're not sure what it is, read the number first; a stale version is a 409 `conflict` and changes nothing.\n\nTo call out from one of your numbers, place a call with `phone_number_id` set to its id once it is `ready` (Indian destinations only). Calls on your numbers are billed like any other call.\n\nEvery number also says how it is doing in `health`: `state` is `active`, `warming` (its first week, at half its pool's pace), `resting`, `cooling` (rested three times in a day; waits for you) or `retired`, with this hour's attempts and seven days of answers. You can rest, resume and retire your own numbers; a resting or retired number still answers calls to it.\n\nA number you rent from us also has `incoming`: whether calls to it reach us. We ring it ourselves to find out, at no cost to you and without your agent answering. `checking` means no call has got through yet, `working` means one has, and `not_working` means our last two test calls did not arrive, so callers can't reach it until the carrier fixes it. Numbers on your own account or trunk don't have this field.\n\nA number you imported or added on your trunk can be deleted when nothing uses it any more. It can then be added again at once, here or in another workspace."
+      "description": "The numbers your agents answer. Each one comes from the **Telephony** section:\n\n* **Rented from Mirai.** Once the rental is active, the number shows up here by itself (`ownership: managed`).\n* **From your own Plivo account.** Connect the account in Telephony, list its numbers, then bring one here with [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number) (`ownership: customer`). Plivo keeps billing you for it.\n* **On your own SIP trunk.** Connect the trunk in Telephony, then add each of its numbers with *Add a number on your SIP trunk* (`provider: sip`). It arrives `ready`: assign an agent and it answers.\n* **From your own Twilio account.** Connect the account in Telephony, list its numbers, then add one with *Add a number from your Twilio account*. It arrives `ready`, and Twilio keeps billing you for it. Its `provider` reads `sip` (Mirai runs it on a SIP trunk in your Twilio account); its `connection_id` is the Twilio connection.\n* **From your own Vobiz account.** The same with *Add a number from your Vobiz account*. Deleting it here puts it back on the trunk or application it was on in Vobiz.\n* **From your own Tata Smartflo account.** Connect the account in the console (Phone numbers → Accounts), then add many of its numbers at once with [Add numbers from your Tata Smartflo account](/api-reference/phone-numbers/add-numbers-from-your-tata-smartflo-account) (`provider: smartflo`). They take calls in only for now.\n\nAfter that it's two steps, in this order: [Assign an agent](/api-reference/phone-numbers/assign-an-agent) (who answers), then [Turn on incoming calls](/api-reference/phone-numbers/turn-on-incoming-calls). `state` is `imported` until calls are on and `ready` after; `error` means the last attempt to turn calls on failed, and `setup_error` says why.\n\nEvery change sends the number's current `version`, and each change raises it by one. If you're not sure what it is, read the number first; a stale version is a 409 `conflict` and changes nothing.\n\nTo call out from one of your numbers, place a call with `phone_number_id` set to its id once it is `ready` (Indian destinations only). Calls on your numbers are billed like any other call.\n\nEvery number also says how it is doing in `health`: `state` is `active`, `warming` (its first week, at half its pool's pace), `resting`, `cooling` (rested three times in a day; waits for you) or `retired`, with this hour's attempts and seven days of answers. You can rest, resume and retire your own numbers; a resting or retired number still answers calls to it.\n\nA number you rent from us also has `incoming`: whether calls to it reach us. We ring it ourselves to find out, at no cost to you and without your agent answering. `checking` means no call has got through yet, `working` means one has, and `not_working` means our last two test calls did not arrive, so callers can't reach it until the carrier fixes it. Numbers on your own account or trunk don't have this field.\n\nA number you imported or added on your trunk can be deleted when nothing uses it any more. It can then be added again at once, here or in another workspace."
     },
     {
       "name": "Phone pools",
@@ -59,7 +59,7 @@
     },
     {
       "name": "Telephony",
-      "description": "Getting a phone number for your agent. There are four ways, and a workspace can use more than one.\n\n**1. Rent a number from Mirai.** ₹500 a month, paid as ₹1,500 from your wallet every three months, renewing until you turn it off. Indian numbers need a business verification that Plivo approves once: read the requirements, submit your details and documents, then refresh until it's `accepted`. After that: search, quote, rent. The rented number appears in **Phone numbers** by itself.\n\nWhere [Get number options](/api-reference/telephony/get-number-options) lists `mobile` in `catalog`, you can also rent a mobile number at the same price, with nothing to verify first: *Search mobile numbers*, *Quote a mobile number* and rent. Mirai switches mobile numbers on per workspace; elsewhere those requests answer 409 `number_type_unavailable`.\n\n**2. Connect your own Plivo account.** Plivo keeps billing you directly. Connect it with your Auth ID and Auth Token, list the numbers it owns, and bring one over with [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number). A Plivo main account can also rent new numbers through the same search → quote → rent requests, with its connection id as `account`.\n\n**3. Connect your own SIP trunk**, where [Get number options](/api-reference/telephony/get-number-options) lists `sip` for your workspace. Your carrier keeps billing you for the trunk. Tell us the carrier's address and the IP addresses it calls from, give your carrier the details in `sip` from [Get number options](/api-reference/telephony/get-number-options), then add the trunk's numbers by number with *Phone numbers → Add a number on your SIP trunk*.\n\n**4. Connect your own Twilio account**, where [Get number options](/api-reference/telephony/get-number-options) says `twilio: true`. Twilio keeps billing you for the number and its minutes. Send your Account SID and Auth Token; we set up a SIP trunk for Mirai in your Twilio account. List its numbers, then bring one over with *Phone numbers → Add a number from your Twilio account*.\n\nEither way you finish in **Phone numbers**: assign the agent that answers, then turn on incoming calls.\n\nIndian (+91) numbers only for now, except from your own Twilio account: those can be from any country, and a call from one can ring any country the account may call. Campaigns and phone pools ring Indian numbers. If phone numbers aren't available on the host you're calling, every request here answers 503 `telephony_unavailable`."
+      "description": "Getting a phone number for your agent. There are four ways, and a workspace can use more than one.\n\n**1. Rent a number from Mirai.** ₹500 a month, paid as ₹1,500 from your wallet every three months, renewing until you turn it off. Indian numbers need a business verification that Plivo approves once: read the requirements, submit your details and documents, then refresh until it's `accepted`. After that: search, quote, rent. The rented number appears in **Phone numbers** by itself.\n\nWhere [Get number options](/api-reference/telephony/get-number-options) lists `mobile` in `catalog`, you can also rent a mobile number at the same price, with nothing to verify first: *Search mobile numbers*, *Quote a mobile number* and rent. Mirai switches mobile numbers on per workspace; elsewhere those requests answer 409 `number_type_unavailable`.\n\n**2. Connect your own Plivo account.** Plivo keeps billing you directly. Connect it with your Auth ID and Auth Token, list the numbers it owns, and bring one over with [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number). A Plivo main account can also rent new numbers through the same search → quote → rent requests, with its connection id as `account`.\n\n**3. Connect your own SIP trunk**, where [Get number options](/api-reference/telephony/get-number-options) lists `sip` for your workspace. Your carrier keeps billing you for the trunk. Tell us the carrier's address and the IP addresses it calls from, give your carrier the details in `sip` from [Get number options](/api-reference/telephony/get-number-options), then add the trunk's numbers by number with *Phone numbers → Add a number on your SIP trunk*.\n\n**4. Connect your own Twilio account**, where [Get number options](/api-reference/telephony/get-number-options) says `twilio: true`. Twilio keeps billing you for the number and its minutes. Send your Account SID and Auth Token; we set up a SIP trunk for Mirai in your Twilio account. List its numbers, then bring one over with *Phone numbers → Add a number from your Twilio account*.\n\n**6. Connect your own Vobiz account**, where [Get number options](/api-reference/telephony/get-number-options) says `vobiz: true`. Vobiz keeps billing you for the number and its minutes. Send your Auth ID and Auth Token; we set up the SIP trunks for Mirai in your Vobiz account. List its numbers, then bring one over with *Phone numbers → Add a number from your Vobiz account*.\n\nEither way you finish in **Phone numbers**: assign the agent that answers, then turn on incoming calls.\n\nCampaigns and phone pools ring Indian numbers. If phone numbers aren't available on the host you're calling, every request here answers 503 `telephony_unavailable`."
     },
     {
       "name": "Knowledge bases",
@@ -1061,7 +1061,7 @@
                               },
                               "speaks_first": {
                                 "default": "agent",
-                                "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session never plays the first_message either way. Trimmed and lower-cased; any other value, including an empty string, is 400 invalid_request naming behavior.speaks_first.",
+                                "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session has nobody picking up: it says the first_message as it starts either way. Trimmed and lower-cased; any other value, including an empty string, is 400 invalid_request naming behavior.speaks_first.",
                                 "enum": [
                                   "agent",
                                   "human"
@@ -4185,7 +4185,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "agent_id": {
-                    "description": "The agent that runs the call. Required for channel phone and web. Optional for channel realtime: without it the session starts with an empty prompt, no tools, no greeting, the default voice and automatic language, and the Realtime client's session.update configures it. A realtime session never plays the agent's first_message; the client's first response.create starts the conversation.",
+                    "description": "The agent that runs the call. Required for channel phone and web. Optional for channel realtime: without it the session starts with an empty prompt, no tools, the default voice and every speech language, and the Realtime client's session.update configures it. A realtime session opens with first_message, the agent's or this call's; without one the client's first response.create starts the conversation.",
                     "minLength": 1,
                     "type": "string"
                   },
@@ -4251,7 +4251,7 @@
                   },
                   "channel": {
                     "default": "phone",
-                    "description": "phone dials to; the answer adds events_url (live events). web is a browser session: no to, no route; the answer adds ws_url and events_url. realtime is an OpenAI Realtime-compatible session with the same rules and answer as web, except that it costs ₹1 per minute on every plan (sandbox included, call insights included, in the same 10-second blocks) and is refused (429 concurrency_limit) rather than queued when no voice slot is free; first_message, system_prompt, timing, allowed_tools, test and flow agents are not accepted on it.",
+                    "description": "phone dials to; the answer adds events_url (live events). web is a browser session: no to, no route; the answer adds ws_url and events_url. realtime is an OpenAI Realtime-compatible session with the same rules and answer as web, except that it costs ₹1 per minute on every plan (sandbox included, call insights included, in the same 10-second blocks) and is refused (429 concurrency_limit) rather than queued when no voice slot is free; it is never recorded; system_prompt, timing, allowed_tools, test and flow agents are not accepted on it.",
                     "enum": [
                       "phone",
                       "web",
@@ -4265,7 +4265,7 @@
                     "type": "boolean"
                   },
                   "first_message": {
-                    "description": "Replaces the agent's opening line for this call only. {{var}} placeholders are substituted and validated like the agent's first_message. When the agent's behavior.speaks_first is human it is still the opening line, said once the person who picked up has spoken first. Not accepted for channel realtime.",
+                    "description": "Replaces the agent's opening line for this call only. {{var}} placeholders are substituted and validated like the agent's first_message. When the agent's behavior.speaks_first is human it is still the opening line, said once the person who picked up has spoken first; on channel realtime it is said as the session starts.",
                     "maxLength": 500,
                     "minLength": 1,
                     "type": "string"
@@ -4981,7 +4981,7 @@
       "get": {
         "operationId": "get_call",
         "summary": "Get call",
-        "description": "The call record. `status` moves `queued → dialing → in_progress`, then lands on one final value: `completed`, `voicemail`, `no_answer`, `busy`, `failed`, `timeout` or `aborted`. A final status never changes. `ended_reason` says why it ended; `spend_limit_reached` means the brand's spending limit couldn't hold the call, so nothing rang and nothing was charged. When the phone network fails a call before anyone answers, `ended_reason` says how: `invalid-number` (the number doesn't exist), `carrier-rejected` (the network refused the call), `carrier-error` (the network had an error) or `carrier-unreachable` (the network didn't respond). These calls used to end `no-media`, and none of them is charged.\n\nBefore a voice call dials, the wallet holds its whole `max_duration_secs` at its per-minute rate, and gives back what the call didn't use when it ends. A call the wallet couldn't hold ends `failed` with `ended_reason: insufficient_balance` and `wallet_hold`: the wallet's balance, what calls in progress held, this call's hold, the rate and maximum it was worked out from, and `calls_at_once` (how many calls that balance covers at once). Nothing rang and nothing was charged. Add credit, or lower the agent's `max_duration_secs` so each call holds less.\n\n`cost` is settled when the call ends. Only calls that connected are billed. `analysis` appears once the post-call analysis has settled (see [Get call analysis](/api-reference/calls/get-call-analysis)), and a call run by a node-based agent also carries `flow`.\n\nEvery call has `direction` (`inbound` or `outbound`; web, text and realtime sessions are outbound) and `updated_at`: when anything here last changed (RFC 3339, milliseconds). A campaign's call has `campaign_id` and `contact_id`.\n\nWebhooks are the better way to follow a call. If you poll, poll every 5 seconds at most, or sync with [List calls](/api-reference/calls/list-calls) and `updated_from`. A call id from another workspace is a 404, the same as one that never existed.",
+        "description": "The call record. `status` moves `queued → dialing → in_progress`, then lands on one final value: `completed`, `voicemail`, `no_answer`, `busy`, `failed`, `timeout` or `aborted`. A final status never changes. `ended_reason` says why it ended; `spend_limit_reached` means the brand's spending limit couldn't hold the call, so nothing rang and nothing was charged. When the phone network fails a call before anyone answers, `ended_reason` says how: `invalid-number` (the number doesn't exist), `carrier-rejected` (the network refused the call), `carrier-error` (the network had an error) or `carrier-unreachable` (the network didn't respond). `line-failed` means our own phone line failed before anyone answered, and `line-paused` that it was paused, so the call wasn't placed. These calls used to end `no-media` or `assistant-error`, and none of them is charged. An incoming call whose caller hung up before the agent answered ends `no_answer` with `caller-hung-up-before-answer`, and isn't charged either.\n\nBefore a voice call dials, the wallet holds its whole `max_duration_secs` at its per-minute rate, and gives back what the call didn't use when it ends. A call the wallet couldn't hold ends `failed` with `ended_reason: insufficient_balance` and `wallet_hold`: the wallet's balance, what calls in progress held, this call's hold, the rate and maximum it was worked out from, and `calls_at_once` (how many calls that balance covers at once). Nothing rang and nothing was charged. Add credit, or lower the agent's `max_duration_secs` so each call holds less.\n\n`cost` is settled when the call ends. Only calls that connected are billed. `analysis` appears once the post-call analysis has settled (see [Get call analysis](/api-reference/calls/get-call-analysis)), and a call run by a node-based agent also carries `flow`.\n\nEvery call has `direction` (`inbound` or `outbound`; web, text and realtime sessions are outbound) and `updated_at`: when anything here last changed (RFC 3339, milliseconds). A campaign's call has `campaign_id` and `contact_id`.\n\nWebhooks are the better way to follow a call. If you poll, poll every 5 seconds at most, or sync with [List calls](/api-reference/calls/list-calls) and `updated_from`. A call id from another workspace is a 404, the same as one that never existed.",
         "tags": [
           "Calls"
         ],
@@ -5571,6 +5571,54 @@
             "in": "query",
             "required": false,
             "description": "One campaign, with origin=campaign.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "phone",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "result",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interest",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "call_quality",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -12794,10 +12842,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "condition": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
+                    "$ref": "#/components/schemas/Condition"
                   },
                   "scope": {
                     "additionalProperties": false,
@@ -17450,6 +17495,378 @@
         }
       }
     },
+    "/v2/webhooks/call-deliveries/test": {
+      "post": {
+        "operationId": "test_call_webhook",
+        "summary": "Test a call webhook_url",
+        "description": "Send one signed example event (`call.completed`, call id `call_synthetic`) to an address before you use it as a `webhook_url`, and read what your server answered. It is a real POST to your URL. No call is placed. At most 60 an hour for a workspace.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "pattern": "^https://",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              },
+              "examples": {
+                "Test a call webhook_url": {
+                  "summary": "Test a call webhook_url",
+                  "value": {
+                    "url": "https://hooks.example.com/mirai"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What your server answered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "delivered": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "event_type": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "http_status": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "latency_ms": {
+                      "type": "integer"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "signed_with": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "url",
+                    "event_type",
+                    "delivered",
+                    "http_status",
+                    "signed_with",
+                    "latency_ms"
+                  ],
+                  "type": "object"
+                },
+                "examples": {
+                  "What your server answered": {
+                    "summary": "200 — what your server answered",
+                    "value": {
+                      "object": "call_webhook_test",
+                      "url": "https://hooks.example.com/mirai",
+                      "event_type": "call.completed",
+                      "delivered": true,
+                      "http_status": 200,
+                      "signed_with": "api_key",
+                      "latency_ms": 184
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a usable address",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Not a usable address": {
+                    "summary": "400 — not a usable address",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "url is not a valid URL"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/webhooks/call-deliveries/resend": {
+      "post": {
+        "operationId": "resend_call_webhooks",
+        "summary": "Send waiting call events to a corrected address",
+        "description": "Use this after correcting a wrong `webhook_url`. An event carries the address its call was made with, so changing the campaign does not move the events that already wait. Every event still being sent again to `from_url`, or given up on in the last 30 days, goes to `to_url` with the same event id and body, about 100 a minute. Leave `to_url` out to send them to the same address again now. [List resend orders](/api-reference/webhooks/list-resend-orders) shows how many have moved.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "from_url": {
+                    "type": "string"
+                  },
+                  "to_url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "from_url"
+                ],
+                "type": "object"
+              },
+              "examples": {
+                "Send waiting call events to a corrected address": {
+                  "summary": "Send waiting call events to a corrected address",
+                  "value": {
+                    "from_url": "https://hook.example.com/mirai",
+                    "to_url": "https://hooks.example.com/mirai"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Order accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "finished_at": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "from_url": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "moved": {
+                      "type": "integer"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "requested_at": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "to_url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "from_url",
+                    "to_url",
+                    "status",
+                    "moved",
+                    "requested_at",
+                    "finished_at"
+                  ],
+                  "type": "object"
+                },
+                "examples": {
+                  "Order accepted": {
+                    "summary": "202 — order accepted",
+                    "value": {
+                      "object": "call_webhook_resend",
+                      "id": "whr_01M5Z2R0T6V8X0Z2B4D6F8H0K2",
+                      "from_url": "https://hook.example.com/mirai",
+                      "to_url": "https://hooks.example.com/mirai",
+                      "status": "running",
+                      "moved": 0,
+                      "requested_at": "2026-12-25T07:02:00Z",
+                      "finished_at": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a usable address",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Not a usable address": {
+                    "summary": "400 — not a usable address",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "url is not a valid URL"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "list_call_webhook_resends",
+        "summary": "List resend orders",
+        "description": "Your resend orders, newest first. `status` is `running` or `done`; `moved` is the number of events sent on to the new address. A finished order is listed for 7 days.",
+        "tags": [
+          "Webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Orders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "properties": {
+                          "finished_at": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "from_url": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "moved": {
+                            "type": "integer"
+                          },
+                          "object": {
+                            "type": "string"
+                          },
+                          "requested_at": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "to_url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "object",
+                          "id",
+                          "from_url",
+                          "to_url",
+                          "status",
+                          "moved",
+                          "requested_at",
+                          "finished_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "object": {
+                      "enum": [
+                        "list"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ],
+                  "type": "object"
+                },
+                "examples": {
+                  "Orders": {
+                    "summary": "200 — orders",
+                    "value": {
+                      "object": "list",
+                      "data": [
+                        {
+                          "object": "call_webhook_resend",
+                          "id": "whr_01M5Z2R0T6V8X0Z2B4D6F8H0K2",
+                          "from_url": "https://hook.example.com/mirai",
+                          "to_url": "https://hooks.example.com/mirai",
+                          "status": "done",
+                          "moved": 1204,
+                          "requested_at": "2026-12-25T07:02:00Z",
+                          "finished_at": "2026-12-25T07:14:09Z"
+                        }
+                      ],
+                      "has_more": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/campaigns/estimate": {
       "post": {
         "operationId": "estimate_campaign",
@@ -17792,6 +18209,7 @@
                     "type": "number"
                   },
                   "end_date": {
+                    "description": "The last day it calls, YYYY-MM-DD. Required for an outbound campaign; an inbound one does not take it.",
                     "type": "string"
                   },
                   "fallback_number_id": {
@@ -17821,12 +18239,20 @@
                     "type": "boolean"
                   },
                   "kind": {
+                    "description": "outbound (the default) places calls; inbound answers calls to your numbers and never dials. Set at create.",
+                    "enum": [
+                      "outbound",
+                      "inbound"
+                    ],
                     "type": "string"
                   },
                   "max_concurrent": {
                     "type": "integer"
                   },
                   "max_duration_secs": {
+                    "type": "integer"
+                  },
+                  "max_unanswered_calls": {
                     "type": "integer"
                   },
                   "name": {
@@ -17907,6 +18333,7 @@
                     "type": "boolean"
                   },
                   "slots": {
+                    "description": "The hours of the day it calls, 1 to 4 of {start, end} as HH:MM in timezone. Required for an outbound campaign; an inbound one does not take them.",
                     "items": {
                       "additionalProperties": false,
                       "properties": {
@@ -17922,31 +18349,30 @@
                     "type": "array"
                   },
                   "start_date": {
+                    "description": "The first day it calls, YYYY-MM-DD. Required for an outbound campaign; an inbound one does not take it.",
                     "type": "string"
                   },
                   "tier": {
                     "type": "string"
                   },
                   "timezone": {
+                    "description": "IANA name such as Asia/Kolkata. Required for an outbound campaign, whose dates and slots are in it. Optional for an inbound one (default Asia/Kolkata: the days its overview counts in).",
                     "type": "string"
                   },
                   "webhook_url": {
                     "type": "string"
                   },
                   "worker_pool": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
+                    "description": "The name of a worker pool of your own that takes this campaign's calls, only where Mirai has set one up for you: 1 to 40 characters of a-z, 0-9, '-' and '_'. null or an empty string goes back to the shared pool, which is the default.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
                   "name",
-                  "agent_id",
-                  "timezone",
-                  "start_date",
-                  "end_date",
-                  "slots"
+                  "agent_id"
                 ],
                 "type": "object"
               },
@@ -19026,12 +19452,20 @@
                     "type": "boolean"
                   },
                   "kind": {
+                    "description": "outbound (the default) places calls; inbound answers calls to your numbers and never dials. Set at create.",
+                    "enum": [
+                      "outbound",
+                      "inbound"
+                    ],
                     "type": "string"
                   },
                   "max_concurrent": {
                     "type": "integer"
                   },
                   "max_duration_secs": {
+                    "type": "integer"
+                  },
+                  "max_unanswered_calls": {
                     "type": "integer"
                   },
                   "name": {
@@ -19136,10 +19570,11 @@
                     "type": "string"
                   },
                   "worker_pool": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
+                    "description": "The name of a worker pool of your own that takes this campaign's calls, only where Mirai has set one up for you: 1 to 40 characters of a-z, 0-9, '-' and '_'. null or an empty string goes back to the shared pool, which is the default.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -19706,6 +20141,117 @@
                       "object": "campaign_group_map",
                       "groups": {},
                       "member_of": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/campaign-settings": {
+      "get": {
+        "operationId": "get_campaign_settings",
+        "summary": "Get campaign settings",
+        "description": "What your workspace has decided for all its campaigns at once.\n\n`max_calls_per_person` is the most calls one phone number gets from all your campaigns together in any 24 hours. `0` means no limit, and that is how every workspace starts. How often a campaign's people are being called is on `GET /v2/campaigns/{id}/overview`, as `calls_per_person`.",
+        "tags": [
+          "Campaigns"
+        ],
+        "responses": {
+          "200": {
+            "description": "A limit of 3",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "A limit of 3": {
+                    "summary": "200 — a limit of 3",
+                    "value": {
+                      "object": "campaign_settings",
+                      "max_calls_per_person": 3,
+                      "updated_at": "2026-12-25T09:12:40Z"
+                    }
+                  },
+                  "No limit": {
+                    "summary": "200 — no limit",
+                    "value": {
+                      "object": "campaign_settings",
+                      "max_calls_per_person": 0,
+                      "updated_at": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "update_campaign_settings",
+        "summary": "Limit calls to one person",
+        "description": "Sets the most calls one phone number gets from all your campaigns together in any 24 hours, retries included: 1 to 100, or `0` for no limit. It applies to running campaigns straight away.\n\nSomeone who reaches the limit isn't dropped. They stay `pending` and are called once the limit allows it again.\n\nCalls you place one at a time with `POST /v2/calls` are neither counted nor held back. A call-back your agent promised is never held back by the limit; one promised on a campaign's call counts.",
+        "tags": [
+          "Campaigns"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "max_calls_per_person": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "max_calls_per_person"
+                ],
+                "type": "object"
+              },
+              "examples": {
+                "Limit calls to one person": {
+                  "summary": "Limit calls to one person",
+                  "value": {
+                    "max_calls_per_person": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Saved": {
+                    "summary": "200 — saved",
+                    "value": {
+                      "object": "campaign_settings",
+                      "max_calls_per_person": 3,
+                      "updated_at": "2026-12-25T09:12:40Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Out of range",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Out of range": {
+                    "summary": "400 — out of range",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "max_calls_per_person must be a whole number from 0 (no limit) to 100"
+                      }
                     }
                   }
                 }
@@ -20521,8 +21067,9 @@
                         "scheduled": 1,
                         "overdue": 0,
                         "due_today": 0,
-                        "done": 17,
+                        "done": 11,
                         "done_connected": 11,
+                        "not_reached": 6,
                         "failed": 0,
                         "cancelled": 0,
                         "next_at": "2026-12-16T04:30:00Z",
@@ -20751,7 +21298,7 @@
       "get": {
         "operationId": "list_campaign_callbacks",
         "summary": "List the call-backs promised",
-        "description": "When someone says call me later, the agent does. `status` is `open` (still to come, soonest first), `done` (made, failed or cancelled) or `all`. `parent_call_id` is the call that promised it; once made, `call_id` is the new call and `kept` what became of it. `summary` counts them all.",
+        "description": "When someone says call me later, the agent does, and tries again when nobody answers. `status` is `open` (still to come, soonest first), `done` (reached, not reached, failed or cancelled) or `all`. `at` is when the next call is due, `promised_at` the time the person asked for and `tries` the calls that rang so far. `parent_call_id` is the call that promised it; once made, `call_id` is the last new call and `kept` what became of it. `summary` counts them all.",
         "tags": [
           "Campaigns"
         ],
@@ -20819,6 +21366,8 @@
                           "id": "cb_01K7D8N0Q2S4V6X8Z0B2D4F6H8",
                           "object": "campaign_callback",
                           "at": "2026-12-16T04:30:00Z",
+                          "promised_at": "2026-12-16T04:30:00Z",
+                          "tries": 0,
                           "phone": "+919812341234",
                           "status": "scheduled",
                           "note": "गाड़ी चला रहे थे, सुबह 10 बजे कॉल करने को कहा",
@@ -20834,8 +21383,9 @@
                         "scheduled": 1,
                         "overdue": 0,
                         "due_today": 0,
-                        "done": 17,
+                        "done": 11,
                         "done_connected": 11,
+                        "not_reached": 6,
                         "failed": 0,
                         "cancelled": 0,
                         "next_at": "2026-12-16T04:30:00Z",
@@ -22910,6 +23460,43 @@
                   "caller_name": {
                     "type": "string"
                   },
+                  "contact_filter": {
+                    "additionalProperties": false,
+                    "description": "Copy only these contacts, one per number. Leave it out to copy the whole list. Not for an incoming campaign.",
+                    "minProperties": 1,
+                    "properties": {
+                      "exclude_connected": {
+                        "description": "true leaves out every number that one of the campaign's calls reached (completed or timeout), also when it is on another row of the list.",
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "description": "Contacts with one of these statuses.",
+                        "items": {
+                          "enum": [
+                            "pending",
+                            "claimed",
+                            "dialing",
+                            "completed",
+                            "voicemail",
+                            "timeout",
+                            "no_answer",
+                            "busy",
+                            "failed",
+                            "exhausted",
+                            "suppressed",
+                            "aborted",
+                            "skipped",
+                            "cancelled",
+                            "expired"
+                          ],
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  },
                   "dial_cps": {
                     "type": "number"
                   },
@@ -22943,12 +23530,20 @@
                     "type": "boolean"
                   },
                   "kind": {
+                    "description": "outbound (the default) places calls; inbound answers calls to your numbers and never dials. Set at create.",
+                    "enum": [
+                      "outbound",
+                      "inbound"
+                    ],
                     "type": "string"
                   },
                   "max_concurrent": {
                     "type": "integer"
                   },
                   "max_duration_secs": {
+                    "type": "integer"
+                  },
+                  "max_unanswered_calls": {
                     "type": "integer"
                   },
                   "name": {
@@ -23056,10 +23651,11 @@
                     "type": "string"
                   },
                   "worker_pool": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
+                    "description": "The name of a worker pool of your own that takes this campaign's calls, only where Mirai has set one up for you: 1 to 40 characters of a-z, 0-9, '-' and '_'. null or an empty string goes back to the shared pool, which is the default.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -26669,6 +27265,14 @@
                     "number": "+19015861615",
                     "replace_existing": false
                   }
+                },
+                "Add a number from your Vobiz account": {
+                  "summary": "Add a number from your Vobiz account",
+                  "value": {
+                    "connection_id": "tcn_01KDAB3F5H7K9M1P3R5T7V9X1Z",
+                    "number": "+918065481234",
+                    "replace_existing": false
+                  }
                 }
               }
             }
@@ -26738,6 +27342,15 @@
                         "message": "Provider connection or number not found"
                       }
                     }
+                  },
+                  "The number isn't in that Vobiz account": {
+                    "summary": "404 — the number isn't in that Vobiz account",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "+918065481234 is not a number of the connected Vobiz account"
+                      }
+                    }
                   }
                 }
               }
@@ -26773,6 +27386,16 @@
                         "code": "number_in_use",
                         "in_use_by": "a TwiML app",
                         "message": "+19015861615 answers calls with a TwiML app in Twilio. Adding it sends its incoming calls to your Mirai agent, and Twilio unlinks the TwiML app from the number: if you remove the number from Mirai later, link the app again in Twilio. Add it with replace_existing true to go ahead."
+                      }
+                    }
+                  },
+                  "Another trunk gets its calls now": {
+                    "summary": "409 — another trunk gets its calls now",
+                    "value": {
+                      "error": {
+                        "code": "number_in_use",
+                        "in_use_by": "another SIP trunk",
+                        "message": "+918065481234 is on another SIP trunk in Vobiz. Adding it moves it to Mirai. Remove it from Mirai later and it goes back there. Add it with replace_existing true to go ahead."
                       }
                     }
                   }
@@ -26817,6 +27440,16 @@
               "type": "string"
             },
             "example": "phn_01K9Q3A7C2E4G6J8M0P2R4T6V8"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -27441,7 +28074,7 @@
       "delete": {
         "operationId": "delete_phone_number",
         "summary": "Delete a number",
-        "description": "Deletes one of your own numbers: one imported from your Plivo account or added on your SIP trunk. At once it stops taking and placing calls, its agent is unassigned and it's gone from [List phone numbers](/api-reference/phone-numbers/list-phone-numbers) (404 from then on). Its call history stays. The number is free again: [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number) or *Add a number on your SIP trunk* can add it straight away, here or in another workspace.\n\nNothing changes at Plivo or your carrier. A Plivo number keeps pointing at Mirai until you change it in Plivo; calls that still reach us for it aren't answered.\n\nRefused, with nothing changed, while something still depends on it: 409 `number_in_use` while a campaign that isn't finished or archived, an agent or a phone pool uses it (`used_by` names them), 409 `live_calls` during a call on it, and 409 `number_rented` for a number rented from Mirai: turn its renewal off (*Telephony → Change auto-renewal*) and it is released at the end of its paid term.",
+        "description": "Deletes one of your own numbers: one imported from your Plivo account or added on your SIP trunk. At once it stops taking and placing calls, its agent is unassigned and it's gone from [List phone numbers](/api-reference/phone-numbers/list-phone-numbers) (404 from then on). Its call history stays. The number is free again: [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number) or *Add a number on your SIP trunk* can add it straight away, here or in another workspace.\n\nNothing changes at Plivo or your carrier. A Plivo number keeps pointing at Mirai until you change it in Plivo; calls that still reach us for it aren't answered.\n\nA Vobiz number goes back to the trunk or application it was on in Vobiz, with the same `restored` and `notice`.\n\nRefused, with nothing changed, while something still depends on it: 409 `number_in_use` while a campaign that isn't finished or archived, an agent or a phone pool uses it (`used_by` names them), 409 `live_calls` during a call on it, and 409 `number_rented` for a number rented from Mirai: turn its renewal off (*Telephony → Change auto-renewal*) and it is released at the end of its paid term.",
         "tags": [
           "Phone numbers"
         ],
@@ -27470,6 +28103,16 @@
                       "object": "phone_number",
                       "number": "+918048123456",
                       "deleted": true
+                    }
+                  },
+                  "A Vobiz number, back where it was": {
+                    "summary": "200 — a Vobiz number, back where it was",
+                    "value": {
+                      "id": "phn_01KDAC4G6J8M0N2Q4S6V8W0Y2A",
+                      "object": "phone_number",
+                      "number": "+918065481234",
+                      "deleted": true,
+                      "restored": true
                     }
                   }
                 }
@@ -28330,6 +28973,16 @@
           "Phone pools"
         ],
         "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
           {
             "in": "query",
             "name": "cursor",
@@ -31250,6 +31903,16 @@
               "type": "string"
             },
             "example": "rent_01K9Q4B8D3F5H7K9N1Q3S5W7Y9"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -31637,6 +32300,11 @@
                         "minimum": 1,
                         "type": "integer"
                       },
+                      "register": {
+                        "default": false,
+                        "description": "Keep this trunk logged in at your carrier (SIP REGISTER) with username and password, both then required. Turn it on when your carrier gave you a user ID and password and takes calls only from a line that is logged in, as PBX providers do; leave it off when it allows calls from Mirai's address (its IP access list). While the login does not stand no call is sent: it ends as carrier_unreachable. How the login stands reads as sip.registration.",
+                        "type": "boolean"
+                      },
                       "send_pai": {
                         "default": false,
                         "description": "Also send the calling number as P-Asserted-Identity.",
@@ -31716,6 +32384,29 @@
                       "auth_token"
                     ],
                     "type": "object"
+                  },
+                  "vobiz": {
+                    "additionalProperties": false,
+                    "description": "Your Vobiz account's credentials, from the Vobiz console under Settings → API (provider vobiz). Write-only.",
+                    "properties": {
+                      "auth_id": {
+                        "description": "Your Vobiz Auth ID: MA_ for an account, SA_ for a sub-account.",
+                        "pattern": "^(MA|SA)_[A-Za-z0-9]{4,40}$",
+                        "type": "string"
+                      },
+                      "auth_token": {
+                        "description": "Your Vobiz Auth Token. Stored encrypted and never shown again.",
+                        "maxLength": 256,
+                        "minLength": 8,
+                        "type": "string",
+                        "writeOnly": true
+                      }
+                    },
+                    "required": [
+                      "auth_id",
+                      "auth_token"
+                    ],
+                    "type": "object"
                   }
                 },
                 "required": [
@@ -31761,6 +32452,17 @@
                     "twilio": {
                       "account_sid": "ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
                       "auth_token": "REPLACE_WITH_YOUR_TWILIO_AUTH_TOKEN"
+                    }
+                  }
+                },
+                "Connect your Vobiz account": {
+                  "summary": "Connect your Vobiz account",
+                  "value": {
+                    "provider": "vobiz",
+                    "name": "Vobiz",
+                    "vobiz": {
+                      "auth_id": "MA_XXXXXXXX",
+                      "auth_token": "REPLACE_WITH_YOUR_VOBIZ_AUTH_TOKEN"
                     }
                   }
                 }
@@ -31880,6 +32582,15 @@
                         "message": "Twilio accounts are not available for this workspace"
                       }
                     }
+                  },
+                  "Vobiz accounts aren't on for this workspace": {
+                    "summary": "400 — Vobiz accounts aren't on for this workspace",
+                    "value": {
+                      "error": {
+                        "code": "provider_unavailable",
+                        "message": "Connecting a Vobiz account is not available for this workspace yet"
+                      }
+                    }
                   }
                 }
               }
@@ -31952,6 +32663,33 @@
                         "message": "This Twilio account is suspended or closed."
                       }
                     }
+                  },
+                  "Vobiz refused the credentials": {
+                    "summary": "422 — Vobiz refused the credentials",
+                    "value": {
+                      "error": {
+                        "code": "vobiz_credentials",
+                        "message": "Vobiz didn't accept this Auth ID and Auth Token."
+                      }
+                    }
+                  },
+                  "The account isn't active": {
+                    "summary": "422 — the account isn't active",
+                    "value": {
+                      "error": {
+                        "code": "vobiz_account_inactive",
+                        "message": "This Vobiz account isn't active."
+                      }
+                    }
+                  },
+                  "Vobiz refused to set up the trunks": {
+                    "summary": "422 — Vobiz refused to set up the trunks",
+                    "value": {
+                      "error": {
+                        "code": "vobiz_rejected",
+                        "message": "Vobiz refused the change: Trunk limit reached."
+                      }
+                    }
                   }
                 }
               }
@@ -31961,7 +32699,17 @@
             "description": "",
             "content": {
               "application/json": {
-                "examples": {}
+                "examples": {
+                  "Vobiz didn't answer": {
+                    "summary": "503 — Vobiz didn't answer",
+                    "value": {
+                      "error": {
+                        "code": "telephony_unavailable",
+                        "message": "Vobiz isn't answering right now; nothing was connected. Try again in a minute."
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -31984,6 +32732,16 @@
               "type": "string"
             },
             "example": "tcn_01K9Q2W5D8F3H6J9KMNPQRSTVW"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -32377,6 +33135,10 @@
                         "minimum": 1,
                         "type": "integer"
                       },
+                      "register": {
+                        "description": "Keep this trunk logged in at your carrier (SIP REGISTER) with username and password, both then required. Turn it on when your carrier gave you a user ID and password and takes calls only from a line that is logged in, as PBX providers do; leave it off when it allows calls from Mirai's address (its IP access list). While the login does not stand no call is sent: it ends as carrier_unreachable. How the login stands reads as sip.registration.",
+                        "type": "boolean"
+                      },
                       "send_pai": {
                         "default": false,
                         "description": "Also send the calling number as P-Asserted-Identity.",
@@ -32561,7 +33323,7 @@
       "delete": {
         "operationId": "delete_telephony_connection",
         "summary": "Delete a connection",
-        "description": "Deletes a Plivo account, SIP trunk or Twilio account you connected. Delete its numbers first (*Phone numbers → Delete a number*): while it has any, it answers 409 `connection_in_use` with their count in `numbers`. No body.\n\nThe saved credentials (the Plivo Auth Token, the trunk password) are erased at once, a trunk's carrier addresses are no longer let in, and the connection is gone from [List Plivo connections](/api-reference/telephony/list-plivo-connections) (404 from then on). The same Plivo account can be connected again later, here or in another workspace. Calls it carried keep their history. Nothing changes at Plivo or your carrier. The account Mirai runs for your rented numbers can't be deleted (400 `not_supported`).",
+        "description": "Delete its numbers first (*Phone numbers → Delete a number*): while it has any, it answers 409 `connection_in_use` with their count in `numbers`. No body.\n\nThe saved credentials (the Plivo Auth Token, the trunk password) are erased at once, a trunk's carrier addresses are no longer let in, and the connection is gone from [List Plivo connections](/api-reference/telephony/list-plivo-connections) (404 from then on). The same Plivo account can be connected again later, here or in another workspace. Calls it carried keep their history. Nothing changes at Plivo or your carrier. The account Mirai runs for your rented numbers can't be deleted (400 `not_supported`).\n\nFor a Vobiz account, the two trunks Mirai made there are removed and nothing else is touched.",
         "tags": [
           "Telephony"
         ],
@@ -32640,7 +33402,7 @@
       "get": {
         "operationId": "discover_phone_numbers",
         "summary": "List numbers in your Plivo account",
-        "description": "The voice numbers this Plivo account owns, 20 at a time. Read-only: nothing changes in Plivo. Bring one over with [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number).\n\n`application` is the voice routing a number already has in Plivo; turning on incoming calls later replaces it, only if you confirm. A number with `sms_enabled` or `mms_enabled` can be imported but not turned on for calls.\n\nWith a Twilio account's id (`{{twilio_connection_id}}`) it lists the account's numbers from any country. `in_use` is true when Twilio sends the number's calls somewhere else now, and `in_use_by` says where: `a voice URL`, `a TwiML app` or `another SIP trunk`. Adding one of those needs `replace_existing: true` (*Phone numbers → Add a number from your Twilio account*). A number with `voice_enabled: false` can't take calls.",
+        "description": "The voice numbers this Plivo account owns, 20 at a time. Read-only: nothing changes in Plivo. Bring one over with [Import a Plivo number](/api-reference/phone-numbers/import-a-plivo-number).\n\n`application` is the voice routing a number already has in Plivo; turning on incoming calls later replaces it, only if you confirm. A number with `sms_enabled` or `mms_enabled` can be imported but not turned on for calls.\n\nWith a Twilio account's id (`{{twilio_connection_id}}`) it lists the account's numbers from any country. `in_use` is true when Twilio sends the number's calls somewhere else now, and `in_use_by` says where: `a voice URL`, `a TwiML app` or `another SIP trunk`. Adding one of those needs `replace_existing: true` (*Phone numbers → Add a number from your Twilio account*). A number with `voice_enabled: false` can't take calls.\n\nWith a Vobiz account's id (`{{vobiz_connection_id}}`) it lists the account's numbers. `in_use_by` is `another SIP trunk` or `a Vobiz application`, or empty.",
         "tags": [
           "Telephony"
         ],
@@ -32740,6 +33502,22 @@
                       "has_more": false,
                       "next_cursor": null
                     }
+                  },
+                  "A Vobiz account's numbers": {
+                    "summary": "200 — a Vobiz account's numbers",
+                    "value": {
+                      "data": [
+                        {
+                          "number": "+918065481234",
+                          "voice_enabled": true,
+                          "region": "Karnataka, India",
+                          "in_use": true,
+                          "in_use_by": "another SIP trunk"
+                        }
+                      ],
+                      "has_more": false,
+                      "next_cursor": null
+                    }
                   }
                 }
               }
@@ -32788,7 +33566,7 @@
       "post": {
         "operationId": "verify_telephony_connection",
         "summary": "Verify Plivo connection",
-        "description": "Checks the saved credentials with Plivo again and, if they still work, turns the connection on. Use it to re-enable a disabled connection. On a SIP trunk there is nothing to check with a provider: it turns the trunk back on. On a Twilio account it asks Twilio again and reads `account_type`, `india_calls` and `notices` afresh; an Auth Token you changed at Twilio answers 422 `twilio_credentials` (delete the connection and connect again with the new token). No body.",
+        "description": "Checks the saved credentials with Plivo again and, if they still work, turns the connection on. Use it to re-enable a disabled connection. On a SIP trunk there is nothing to check with a provider: it turns the trunk back on. On a Twilio account it asks Twilio again and reads `account_type`, `india_calls` and `notices` afresh; an Auth Token you changed at Twilio answers 422 `twilio_credentials` (delete the connection and connect again with the new token). On a Vobiz account it checks the credentials with Vobiz; a token you changed there answers 422 `vobiz_credentials` (send *Connect your Vobiz account* again with the same Auth ID and the new token). No body.",
         "tags": [
           "Telephony"
         ],
@@ -39257,7 +40035,7 @@
       "post": {
         "operationId": "create_custom_voice",
         "summary": "Create an instant voice",
-        "description": "Create an instant voice from a short recording of one person: ready in about a minute, then usable as any agent's voice.voice_id (its id, cv_...) on phone calls, web calls and realtime sessions, and as the voice of text to speech (synthesize_speech and the streaming socket). multipart/form-data: clip (the recording, at most 16 MB: WAV, MP3, FLAC, OGG, OGA, WEBM, MPEG or MPGA; 10 to 60 seconds of one speaker, no music, noise or echo, and 30 to 60 seconds keeps an accent best; a WAV must be 5 to 60 seconds), name (1-60 characters), language (the base code the voice speaks: en, hi, gu, ta, te, bn, kn, ml, mr or pa), optional accent (up to 40 characters, such as australian, british, american or indian) and gender (female or male: it picks the built-in voice a call falls back to), and consent: consent_name (the speaker's name), consent_relationship (self, employee, contractor, customer or other) and consent_attested=true (the speaker agreed to a synthetic version of their voice being made). We keep the recording as the consent record. Answers 201 with the voice. At most 10 voices per workspace (409 limit_reached); 422 clip_rejected when the recording cannot make a voice (the message says why); 413 file_too_large; 415 unsupported_file_type; 503 instant_voices_unavailable while instant voices are switched off; 502 upstream_error on a temporary failure (try again).",
+        "description": "Create an instant voice from a short recording of one person: ready in about a minute, then usable as any agent's voice.voice_id (its id, cv_...) on phone calls, web calls and realtime sessions, and as the voice of text to speech (synthesize_speech and the streaming socket). multipart/form-data: clip (the recording, at most 16 MB: WAV, MP3, FLAC, OGG, OGA, WEBM, MPEG or MPGA; 10 to 60 seconds of one speaker, no music, noise or echo, and 30 to 60 seconds keeps an accent best; a WAV must be 5 to 60 seconds), name (1-60 characters), language (the base code the voice speaks: en, hi, gu, ta, te, bn, kn, ml, mr or pa), optional accent (up to 40 characters, such as australian, british, american or indian) and gender (female or male: it picks the built-in voice a call falls back to), and consent: consent_name (the speaker's name), consent_relationship (self, employee, contractor, customer or other) and consent_attested=true (the speaker agreed to a synthetic version of their voice being made). We keep the recording as the consent record. Answers 201 with the voice. At most 10 voices per workspace (409 limit_reached); 422 clip_rejected when the recording cannot make a voice (the message says why); 413 file_too_large; 415 unsupported_file_type; 503 instant_voices_unavailable while instant voices are switched off; 503 voice_creation_unavailable while we cannot make new voices because of a problem on our side (we have been told; trying again does not help); 502 upstream_error on a temporary failure (try again).",
         "tags": [
           "Custom voices"
         ],
@@ -40159,7 +40937,7 @@
               },
               "speaks_first": {
                 "default": "agent",
-                "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session never plays the first_message either way. Always returned: agent on agents saved before this field existed.",
+                "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session has nobody picking up: it says the first_message as it starts either way. Always returned: agent on agents saved before this field existed.",
                 "enum": [
                   "agent",
                   "human"
@@ -40922,7 +41700,7 @@
                   },
                   "speaks_first": {
                     "default": "agent",
-                    "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session never plays the first_message either way. Trimmed and lower-cased; any other value, including an empty string, is 400 invalid_request naming behavior.speaks_first.",
+                    "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session has nobody picking up: it says the first_message as it starts either way. Trimmed and lower-cased; any other value, including an empty string, is 400 invalid_request naming behavior.speaks_first.",
                     "enum": [
                       "agent",
                       "human"
@@ -41314,7 +42092,7 @@
           },
           "voice": {
             "additionalProperties": false,
-            "description": "When omitted on create, voice_id defaults to ankit. Supplied blocks must include voice_id: a built-in voice, or the id (cv_...) of one of your custom voices (GET /v2/custom-voices), which work on phone and web calls but not realtime sessions.",
+            "description": "When omitted on create, voice_id defaults to ankit. Supplied blocks must include voice_id: a built-in voice, or the id (cv_...) of one of your custom voices (GET /v2/custom-voices), which work on phone calls, web calls and realtime sessions.",
             "properties": {
               "language": {
                 "type": "string"
@@ -41619,7 +42397,7 @@
                   },
                   "speaks_first": {
                     "default": "agent",
-                    "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session never plays the first_message either way. Trimmed and lower-cased; any other value, including an empty string, is 400 invalid_request naming behavior.speaks_first.",
+                    "description": "Who speaks first when a call connects. agent (the default, and the behaviour before this setting existed): the agent says its first_message as soon as the call connects. human: on an outgoing call (POST /v2/calls, a campaign, a callback) and on a browser (web) or text call, the agent waits for the person who picked up to speak first, the way a human telecaller lets the other side say hello, then says its first_message (a call's own first_message when one was sent); if the person says nothing for silence_wait_secs, it says it anyway. Use human when your carrier reports a call as answered while the phone is still ringing, so the opening line is never spoken into the ringing and lost. Incoming calls are answered with the first_message whatever this says. On a flow agent the start node's greeting waits the same way. A realtime session has nobody picking up: it says the first_message as it starts either way. Trimmed and lower-cased; any other value, including an empty string, is 400 invalid_request naming behavior.speaks_first.",
                     "enum": [
                       "agent",
                       "human"

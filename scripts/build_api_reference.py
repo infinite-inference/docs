@@ -80,6 +80,7 @@ SKIP_CONTRACT = {
     ("GET", "/v2/status/public"): "the feed behind status.miraiminds.co; use GET /v2/status/platform",
     ("GET", "/v2/stt/stream"): STREAM_PAGES,
     ("GET", "/v2/tts/stream"): STREAM_PAGES,
+    ("POST", "/v2/webhooks/call-secret/rotate"): "no request in the Postman collection yet (live since 25 December 2026)",
 }
 
 #: The hearing check's guide (docs PR #128, v2/stt-accuracy) waits for its
