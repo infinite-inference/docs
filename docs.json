@@ -271,6 +271,8 @@
               "GET /v2/campaigns/{campaign_id}/contacts",
               "GET /v2/campaigns",
               "GET /v2/campaign-groups",
+              "GET /v2/campaign-settings",
+              "PATCH /v2/campaign-settings",
               "POST /v2/campaigns/{campaign_id}/pause",
               "POST /v2/campaigns/{campaign_id}/resume",
               "GET /v2/campaigns/{campaign_id}/history",
@@ -481,7 +483,10 @@
               "POST /v2/webhooks/deliveries/{webhook_delivery_id}/retry",
               "GET /v2/webhooks/settings",
               "PATCH /v2/webhooks/settings",
-              "GET /v2/webhooks/call-deliveries"
+              "GET /v2/webhooks/call-deliveries",
+              "POST /v2/webhooks/call-deliveries/test",
+              "POST /v2/webhooks/call-deliveries/resend",
+              "GET /v2/webhooks/call-deliveries/resend"
             ]
           },
           {

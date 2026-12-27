@@ -29,6 +29,11 @@ it shows up in your call list and it sends [webhooks](/v2/webhooks). It costs
 [₹1 a minute](#billing) on every plan, with speech recognition, the model and
 the voice included.
 
+As on a call with one of your agents, a session
+[follows the caller's language](#languages), speaks in a
+[built-in](/v2/voices) or [custom voice](/v2/custom-voices), and can start with
+an [opening line](#opening-line) you choose.
+
 The call ID is the `session.id` you receive in `session.created`, without its
 `sess_` prefix: session `sess_call_01K8…` is call `call_01K8…`. Read the call
 with [`GET /v2/calls/{id}`](/v2/calls#get-a-call), and once the session has
@@ -48,8 +53,9 @@ your company has gone live, `sandbox.voice.miraiminds.co` with a sandbox key.
 | Query parameter | Required | What it does |
 | :--- | :--- | :--- |
 | `model` | no | Accepted and ignored. Every session runs Mirai's stack and reports its model as `mira-realtime`. Pipecat adds this parameter itself. |
-| `agent_id` | no | Start from one of your [agents](/v2/agents): its prompt, tools, voice, languages and [keyterms](#words-to-catch). Without it, the session starts empty and your `session.update` supplies the instructions, tools and voice. Up to 128 characters. Node-based agents are not supported. |
+| `agent_id` | no | Start from one of your [agents](/v2/agents): its prompt, opening line, tools, voice, languages and [keyterms](#words-to-catch). Without it, the session starts empty and your `session.update` supplies the instructions, tools and voice. Up to 128 characters. The agent's knowledge bases are not used, and node-based agents are not supported. |
 | `variables` | no | A JSON object, URL-encoded, up to 8 KB: the values for the agent's `{{placeholders}}`, as for a [call](/v2/calls#variables). Send them when your agent's prompt expects inputs. |
+| `first_message` | no | The [opening line](#opening-line) for this session, URL-encoded, up to 500 characters. It replaces the agent's. |
 | `webhook_url` | no | Where this session's [webhooks](/v2/webhooks) go (`call.started`, `call.completed` and the rest), as for a [call](/v2/calls#create-a-call). An HTTPS URL of up to 2,048 characters, URL-encoded. |
 | `max_duration_secs` | no | Ends the session after this many seconds, from 30 to 1800. See [limits](#limits) for the default. |
 | `metadata` | no | A JSON object of string values, URL-encoded: up to 16 keys, each value up to 256 characters, 4 KB in all, with the [same key rules](/v2/calls#metadata) as a call's. It is echoed on the call and in every webhook, and never given to the model. |
@@ -137,9 +143,10 @@ side, next to each other, and your process only moves audio.
 
 Optional:
     MIRA_AGENT_ID      start from one of your agents (prompt, tools, voice)
-    MIRA_VOICE         a Mirai voice: shruti (default), ashu, neha, sameer,
-                       munshi, tanvi
-    MIRA_LANGUAGE      the caller's language, e.g. hi, en (default: auto)
+    MIRA_VOICE         a Mirai voice, e.g. ankit, or one of your own (cv_…)
+                       (default: the agent's voice, or anjali without an agent)
+    MIRA_LANGUAGE      the language to start in, e.g. hi, en
+                       (default: the agent's, or hi without an agent)
     MIRA_REALTIME_URL  another endpoint (default: production); a sandbox key
                        needs wss://sandbox.voice.miraiminds.co/v2/realtime
 
@@ -199,7 +206,7 @@ async def main():
                 # when you have finished speaking.
                 turn_detection=TurnDetection(),
             ),
-            output=AudioOutput(voice=os.getenv("MIRA_VOICE", "shruti")),
+            output=AudioOutput(voice=os.getenv("MIRA_VOICE") or (None if AGENT_ID else "anjali")),
         ),
     )
 
@@ -210,7 +217,8 @@ async def main():
     )
 
     # The first context runs once the session is configured: the agent speaks
-    # first. Mirai never greets on its own in a Realtime session.
+    # first. If the agent has an opening line, that plays instead and this
+    # request is refused with an error that Pipecat ignores.
     context = LLMContext([{"role": "user", "content": "Say hello in one short sentence."}])
     aggregators = LLMContextAggregatorPair(context)
 
@@ -247,8 +255,9 @@ Two things to set in your own pipeline:
 - Remove your own STT, LLM and TTS services. The Realtime service replaces all
   three, and your transport and context aggregators stay as they are.
 
-The agent never greets on its own in a Realtime session. Queue an `LLMRunFrame`
-(or send `response.create`) when you want it to speak first.
+To have the agent speak first, give the session an
+[opening line](#opening-line), or queue an `LLMRunFrame` (`response.create`) and
+let the model write one.
 
 ## Sessions
 
@@ -259,7 +268,7 @@ The agent never greets on its own in a Realtime session. Queue an `LLMRunFrame`
    `session.updated`. We wait up to 1.5 seconds after `session.created` for this
    first update. If it does not arrive in time, the session starts with the
    agent's settings (or the defaults), and your update is applied when it comes,
-   apart from the language and audio formats.
+   apart from the language, the opening line and the audio formats.
 4. You stream audio with `input_audio_buffer.append`. We detect when the caller
    has finished, transcribe, run the model and stream the reply as audio. Audio
    you send before the session is ready is kept, up to 2 seconds of it.
@@ -314,7 +323,7 @@ ignored. Any other event type returns an `error` with code `invalid_event`.
 | `response.function_call_arguments.delta`, `response.function_call_arguments.done` | The model called one of your tools. See [tools](#tools). |
 | `response.done` | The reply is finished, with its [turn metrics](#turn-metrics) in `response.metadata`. |
 | `error` | See [errors](#errors). |
-| `mirai.session.applied`, `mirai.turn.metrics` | Only with `mirai_events=1`. See [Mirai events](#mirai-events). |
+| `mirai.session.applied`, `mirai.turn.metrics` | Only when [Mirai events](#mirai-events) are on. |
 
 **Not supported yet**
 
@@ -333,10 +342,10 @@ ignored. Any other event type returns an `error` with code `invalid_event`.
 | :--- | :--- | :--- |
 | `instructions` | Yes, at any time | The system prompt. Replaces the agent's prompt when you passed `agent_id`. Used exactly as written: `{{placeholders}}` in it are not filled in. If neither the agent nor you supply one, the session uses a short default prompt. |
 | `tools`, `tool_choice` | Yes, at any time | Function tools only. The Chat Completions shape (`{"type": "function", "function": {…}}`) is accepted too. `tool_choice` is `auto`, `none`, `required` or `{"type": "function", "name": "…"}`. |
-| `audio.output.voice` | Yes, at any time | A Mirai voice: `neha`, `ashu`, `shruti`, `sameer`, `munshi` or `tanvi` ([listen](/v2/voices)). `ankit`, `anjali` and `ami` are accepted too and speak, for now, as `sameer`, `shruti` and `tanvi`. An unknown voice keeps the agent's or workspace's voice. [Custom voices](/v2/custom-voices) (`cv_…`) don't run on Realtime yet, so one sent here counts as unknown. |
+| `audio.output.voice` | Yes, at any time | A Mirai voice: `ankit`, `anjali`, `ami`, `ashu`, `neha`, `shruti`, `sameer`, `munshi` or `tanvi` ([listen](/v2/voices)), or the ID of a [custom voice](/v2/custom-voices) in your workspace (`cv_…`). An unknown voice keeps the voice the session has. A change is heard from the next sentence. |
 | `audio.input.turn_detection` | Yes, at any time | `server_vad` and `semantic_vad` both use Mirai's turn detection. `create_response: false` makes us wait for your `response.create` after each turn. `interrupt_response: false` stops the caller's speech from cutting the agent off. `null` means you decide when the caller has finished: send `input_audio_buffer.commit` and `response.create` yourself. |
 | `max_output_tokens` | Yes, at any time | 1 to 4096, or `"inf"`. Caps the length of each reply. |
-| `audio.input.transcription.language` | First update only | The caller's language, such as `hi` or `en`, or `auto` to detect it. Leave it out to keep the agent's language, or, without `agent_id`, to detect it. See [languages](#languages). |
+| `audio.input.transcription.language` | First update only | The language the session starts in, such as `ta` or `en`. The caller can still move it to another. Leave it out to start in the agent's language, or, without `agent_id`, in Hindi. See [languages](#languages). |
 | `audio.input.format`, `audio.output.format` | First update only | `audio/pcm` at 24 kHz (the default), or `audio/pcmu` / `audio/pcma` at 8 kHz for telephony audio, which saves you two resamples. Any other rate is an error. |
 | `audio.output.speed` | No | Mirai voices speak at their tuned rate. The value must still be a number from 0.25 to 4. |
 | `threshold`, `prefix_padding_ms`, `silence_duration_ms`, `eagerness`, `idle_timeout_ms` (in `turn_detection`) | No | Mirai's turn detection decides when the caller has finished. |
@@ -370,7 +379,11 @@ validate it strictly: an unknown key returns an `error` with code
   "type": "session.update",
   "session": {
     "instructions": "You are Mira. Keep answers short.",
-    "mirai": { "temperature": 0.3, "language": "hi", "tool_timeout_ms": 15000 }
+    "mirai": {
+      "first_message": "नमस्ते, मैं मीरा बोल रही हूँ। बताइए, क्या मदद करूँ?",
+      "temperature": 0.3,
+      "tool_timeout_ms": 15000
+    }
   }
 }
 ```
@@ -383,7 +396,9 @@ validate it strictly: an unknown key returns an `error` with code
 | `frequency_penalty`, `presence_penalty` | number | -2 to 2 | Model repetition penalties. |
 | `seed` | integer | 32-bit | Model sampling seed. |
 | `llm` | object | | Any of the six model keys above, nested: `{"llm": {"temperature": 0.3}}`. |
-| `language` | string | | The caller's language and the agent's speaking language together. First update only. |
+| `first_message` | string | up to 500 characters | The [opening line](#opening-line). An empty string opens in silence. First update only. |
+| `language_switch` | boolean | | Whether the session follows the caller to [another language](#languages). On by default. First update only. |
+| `language` | string | | The language the session starts in, heard and spoken. First update only. |
 | `stt` | object | | `{"language": "…"}`: the caller's language only. First update only. |
 | `tts` | object | | `language` (the agent's speaking language, first update only), `voice` (same as `audio.output.voice`) and `speed` (0.5 to 2, ignored like `audio.output.speed`). |
 | `tool_timeout_ms` | integer | 1000 to 30000 | How long we wait for your [tool](#tools) results. Default 10000. |
@@ -393,32 +408,52 @@ Pipecat 1.8.1's `SessionProperties` drops fields it does not know, so stock
 Pipecat cannot send the `mirai` block. `MiraiRealtimeLLMService` from
 [`pipecat-mirai`](/v2/pipecat) sends it: pass `language=` and `mirai={...}`.
 
+## Opening line
+
+A session that starts from one of your agents opens with that agent's
+`first_message`, as on a call. To set the line yourself, send
+`mirai.first_message` in your first `session.update`, or put `first_message` in
+the session URL if your client can't send the
+[`mirai` block](#the-mirai-block). Yours replaces the agent's.
+
+The line arrives as a normal response, from `response.created` to
+`response.done`, and the caller can interrupt it. You don't need to send
+`response.create` for it. If your client sends one at connect anyway, as stock
+Pipecat bots often do, it gets the error
+`conversation_already_has_active_response`, which Pipecat ignores, and the line
+still plays once.
+
+Without an opening line the session waits: the caller speaks first, or you send
+`response.create`.
+
 ## Languages
 
-A Realtime session speaks Hindi, English, Hinglish, Gujarati, Tamil and Telugu;
-[Voices](/v2/voices) says which voice speaks which. Kannada, Malayalam, Bengali
-and Marathi, in beta on phone and browser calls, come to Realtime sessions
-later (see the [language roadmap](/v2/tts-languages)).
+A Realtime session speaks Hindi, English, Hinglish, Gujarati, Marathi, Punjabi,
+Bengali, Tamil, Telugu, Kannada and Malayalam, and it follows the caller. When
+the caller asks for another language or starts speaking it, the agent answers in
+that language. A very short or unclear sentence can take a second one before the
+agent moves. This is on by default and needs nothing in your prompt.
 
-The language a session listens for is set once, when it starts:
+The language a session starts in is set once:
 
 1. `audio.input.transcription.language` (or `mirai.language`) in your first
    `session.update`, if you send one.
 2. Otherwise the agent's `language`, when you pass `agent_id`.
-3. Otherwise `auto`: we detect the caller's language on each turn.
+3. Otherwise Hindi.
 
-With `agent_id`, speech recognition also listens for the agent's
-[`secondary_languages`](/v2/agents#fields).
+Without `agent_id`, the caller can move to any of these languages. With
+`agent_id`, it is the agent's `language`, its
+[`secondary_languages`](/v2/agents#fields) and English.
 
-When the session detects languages, with `auto` or with secondary languages,
-each turn reports the caller's language, such as `hi-IN` or `gu-IN`. It is
-`mirai_user_language` in [`response.metadata`](#turn-metrics) and
-`user_language` in [`mirai.turn.metrics`](#mirai-events). A session with one
-fixed language leaves both out.
+To hold a session to one language, send `"mirai": {"language_switch": false}`,
+or set `language_switch` to `off` in the agent's `features`. Do this when you use
+an [instant voice](/v2/custom-voices#instant-voices), which always speaks the
+language it was made with.
 
-The setting decides what speech recognition listens for. The language of the
-reply comes from your instructions, so if the agent should answer in the
-caller's language, say so in the prompt.
+Each turn reports the language the caller was heard in, such as `hi-IN` or
+`gu-IN`. It is `mirai_user_language` in [`response.metadata`](#turn-metrics) and
+`user_language` in [`mirai.turn.metrics`](#mirai-events). It is left out when
+speech recognition did not name one.
 
 ### Words to catch
 
@@ -454,7 +489,8 @@ replaces it for the session.
 ## Interruptions
 
 When our turn detection hears the caller start speaking over the agent, you
-receive `input_audio_buffer.speech_started`. Every reply still in progress ends
+receive `input_audio_buffer.speech_started`. Unless you turned this off with
+`interrupt_response: false`, every reply still in progress ends
 with `response.done` and status `cancelled` (`status_details.reason` is
 `turn_detected`). Stop playback, then send `conversation.item.truncate` with
 `audio_end_ms`, how much of the reply the caller actually heard. We cut the
@@ -501,7 +537,7 @@ accepts the event:
       "mirai_stt_ms": "300",
       "mirai_stt_provider": "mira_stt",
       "mirai_llm_provider": "mira",
-      "mirai_tts_provider": "sarvam",
+      "mirai_tts_provider": "fallback",
       "mirai_fallback": "true",
       "mirai_user_language": "hi-IN"
     }
@@ -515,10 +551,10 @@ accepts the event:
 | `mirai_stt_ms` | Time for speech recognition to return its first result for the turn. |
 | `mirai_llm_ms` | Time for the model to produce its first output. |
 | `mirai_tts_ms` | Time for speech synthesis to produce its first audio. |
-| `mirai_stt_provider` | Which provider recognised the caller's speech: `mira_stt` for our own, `sarvam_realtime` for its [fallback](#fallback). |
-| `mirai_llm_provider`, `mirai_tts_provider` | Which provider served the model and the voice: `mira` for our own, otherwise the fallback that took over, such as `sarvam`. |
+| `mirai_stt_provider` | What recognised the caller's speech: `mira_stt` normally, `fallback` when the [standby](#fallback) did. |
+| `mirai_llm_provider`, `mirai_tts_provider` | What served the model and the voice: `mira` normally, `fallback` when the [standby](#fallback) did. |
 | `mirai_fallback` | `"true"` when any step of the turn ran on a fallback provider. |
-| `mirai_user_language` | The caller's language in this turn, such as `hi-IN`, when the session detects languages. See [languages](#languages). |
+| `mirai_user_language` | The caller's language in this turn, such as `hi-IN`, when speech recognition named one. See [languages](#languages). |
 
 A time that was not measured for a turn is left out. In the example the model's
 time is missing, and speech synthesis ran on its fallback.
@@ -585,23 +621,20 @@ during the turn:
 }
 ```
 
-A time that was not measured is `null`. `user_language` is there only when the
-session detects languages. Each entry in `failovers` is
+A time that was not measured is `null`. `user_language` is there only when
+speech recognition named the language. Each entry in `failovers` is
 `{"kind", "from", "to", "reason"}`, for example
-`{"kind": "tts", "from": "mira", "to": "sarvam", "reason": "no_audio"}`.
+`{"kind": "tts", "from": "mira", "to": "fallback", "reason": "no_audio"}`.
 
 ## Fallback
 
-Every session runs Mirai's own speech recognition, model and speech synthesis.
-If one of them is unavailable during a session, that step moves to a
-third-party fallback and the conversation continues:
+Speech recognition, the model and the voice each have a standby. If one of them
+is unavailable during a session, that step moves to its standby and the
+conversation continues.
 
-- Speech recognition and speech synthesis fall back to Sarvam.
-- The language model falls back to a model hosted in India.
-
-You pay ₹1 a minute either way. The providers that served each turn are in
-[`response.done`](#turn-metrics), so you can tell turns that used a fallback
-apart and compare their latency.
+You pay ₹1 a minute either way. [`response.done`](#turn-metrics) says which
+steps of a turn ran on a standby, so you can tell those turns apart and compare
+their latency.
 
 ## Billing
 
@@ -648,7 +681,6 @@ an OpenAI-style error body:
 | `409` | `flow_agent_realtime_unsupported` | Node-based agents cannot run as Realtime sessions. Use a single-prompt agent, or leave out `agent_id`. |
 | `409` | `agent_archived` | The agent is archived. Restore it, or use another. |
 | `409` | `session_ended` | The session ended before it started. Open a new one. |
-| `422` | `voice_not_supported` | The agent speaks in a [custom voice](/v2/custom-voices) (`cv_…`), and custom voices can't run on Realtime yet. Use an agent with a [built-in voice](/v2/voices). |
 | `426` | `upgrade_required` | A plain HTTP request reached the URL. Connect with a WebSocket client. |
 | `429` | `concurrency_limit` | No voice slot is free: your workspace is at its concurrent calls and there is no spare capacity, or the whole platform is full. Sessions are never queued. Retry after `Retry-After` seconds (5). |
 | `429` | `rate_limited` | Too many requests, or too many failed key checks. Retry after `Retry-After` seconds. |
