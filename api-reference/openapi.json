@@ -1194,7 +1194,7 @@
                             "type": "integer"
                           },
                           "language_switch": {
-                            "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. Not on realtime sessions. A JSON boolean is accepted (true is on).",
+                            "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. A realtime session has it on unless the agent sets off. A JSON boolean is accepted (true is on).",
                             "enum": [
                               "off",
                               "on"
@@ -1237,7 +1237,7 @@
                             "type": "string"
                           },
                           "tts_speed": {
-                            "description": "How fast the agent speaks, as a percent of the voice's normal pace (100 when not set): 115 is 15% quicker, 90 is 10% slower, the pitch unchanged. Every voice and every call of this agent, the opening line included; not on realtime sessions. A whole number from 80 to 130; a JSON number or its digits as a string.",
+                            "description": "How fast the agent speaks, as a percent of the voice's normal pace (100 when not set): 115 is 15% quicker, 90 is 10% slower, the pitch unchanged. Every voice and every call of this agent, the opening line included. A whole number from 80 to 130; a JSON number or its digits as a string.",
                             "maximum": 130,
                             "minimum": 80,
                             "type": "integer"
@@ -39257,7 +39257,7 @@
       "post": {
         "operationId": "create_custom_voice",
         "summary": "Create an instant voice",
-        "description": "Create an instant voice from a short recording of one person: ready in about a minute, then usable as any agent's voice.voice_id (its id, cv_...) on phone and web calls (not realtime sessions), and as the voice of text to speech (synthesize_speech and the streaming socket). multipart/form-data: clip (the recording, at most 16 MB: WAV, MP3, FLAC, OGG, OGA, WEBM, MPEG or MPGA; 10 to 60 seconds of one speaker, no music, noise or echo, and 30 to 60 seconds keeps an accent best; a WAV must be 5 to 60 seconds), name (1-60 characters), language (the base code the voice speaks: en, hi, gu, ta, te, bn, kn, ml, mr or pa), optional accent (up to 40 characters, such as australian, british, american or indian) and gender (female or male: it picks the built-in voice a call falls back to), and consent: consent_name (the speaker's name), consent_relationship (self, employee, contractor, customer or other) and consent_attested=true (the speaker agreed to a synthetic version of their voice being made). We keep the recording as the consent record. Answers 201 with the voice. At most 10 voices per workspace (409 limit_reached); 422 clip_rejected when the recording cannot make a voice (the message says why); 413 file_too_large; 415 unsupported_file_type; 503 instant_voices_unavailable while instant voices are switched off; 502 upstream_error on a temporary failure (try again).",
+        "description": "Create an instant voice from a short recording of one person: ready in about a minute, then usable as any agent's voice.voice_id (its id, cv_...) on phone calls, web calls and realtime sessions, and as the voice of text to speech (synthesize_speech and the streaming socket). multipart/form-data: clip (the recording, at most 16 MB: WAV, MP3, FLAC, OGG, OGA, WEBM, MPEG or MPGA; 10 to 60 seconds of one speaker, no music, noise or echo, and 30 to 60 seconds keeps an accent best; a WAV must be 5 to 60 seconds), name (1-60 characters), language (the base code the voice speaks: en, hi, gu, ta, te, bn, kn, ml, mr or pa), optional accent (up to 40 characters, such as australian, british, american or indian) and gender (female or male: it picks the built-in voice a call falls back to), and consent: consent_name (the speaker's name), consent_relationship (self, employee, contractor, customer or other) and consent_attested=true (the speaker agreed to a synthetic version of their voice being made). We keep the recording as the consent record. Answers 201 with the voice. At most 10 voices per workspace (409 limit_reached); 422 clip_rejected when the recording cannot make a voice (the message says why); 413 file_too_large; 415 unsupported_file_type; 503 instant_voices_unavailable while instant voices are switched off; 502 upstream_error on a temporary failure (try again).",
         "tags": [
           "Custom voices"
         ],
@@ -40308,7 +40308,7 @@
                 "type": "string"
               },
               "language_switch": {
-                "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. Not on realtime sessions. A JSON boolean is accepted (true is on).",
+                "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. A realtime session has it on unless the agent sets off. A JSON boolean is accepted (true is on).",
                 "enum": [
                   "off",
                   "on"
@@ -41055,7 +41055,7 @@
                 "type": "integer"
               },
               "language_switch": {
-                "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. Not on realtime sessions. A JSON boolean is accepted (true is on).",
+                "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. A realtime session has it on unless the agent sets off. A JSON boolean is accepted (true is on).",
                 "enum": [
                   "off",
                   "on"
@@ -41098,7 +41098,7 @@
                 "type": "string"
               },
               "tts_speed": {
-                "description": "How fast the agent speaks, as a percent of the voice's normal pace (100 when not set): 115 is 15% quicker, 90 is 10% slower, the pitch unchanged. Every voice and every call of this agent, the opening line included; not on realtime sessions. A whole number from 80 to 130; a JSON number or its digits as a string.",
+                "description": "How fast the agent speaks, as a percent of the voice's normal pace (100 when not set): 115 is 15% quicker, 90 is 10% slower, the pitch unchanged. Every voice and every call of this agent, the opening line included. A whole number from 80 to 130; a JSON number or its digits as a string.",
                 "maximum": 130,
                 "minimum": 80,
                 "type": "integer"
@@ -41752,7 +41752,7 @@
                 "type": "integer"
               },
               "language_switch": {
-                "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. Not on realtime sessions. A JSON boolean is accepted (true is on).",
+                "description": "on: the caller asks for another of the agent's languages (its language, secondary_languages and English), or keeps speaking one, and the call moves to it before the next reply: speech recognition, the voice and the reply follow. A language the agent does not have is declined in the current one and logged as prompt/language_not_enabled. off (the default): the call stays in the agent's language unless its prompt says otherwise. A realtime session has it on unless the agent sets off. A JSON boolean is accepted (true is on).",
                 "enum": [
                   "off",
                   "on"
@@ -41795,7 +41795,7 @@
                 "type": "string"
               },
               "tts_speed": {
-                "description": "How fast the agent speaks, as a percent of the voice's normal pace (100 when not set): 115 is 15% quicker, 90 is 10% slower, the pitch unchanged. Every voice and every call of this agent, the opening line included; not on realtime sessions. A whole number from 80 to 130; a JSON number or its digits as a string.",
+                "description": "How fast the agent speaks, as a percent of the voice's normal pace (100 when not set): 115 is 15% quicker, 90 is 10% slower, the pitch unchanged. Every voice and every call of this agent, the opening line included. A whole number from 80 to 130; a JSON number or its digits as a string.",
                 "maximum": 130,
                 "minimum": 80,
                 "type": "integer"

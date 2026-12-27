@@ -546,8 +546,8 @@ accepts the event:
 | `mirai_stt_ms` | Time for speech recognition to return its first result for the turn. |
 | `mirai_llm_ms` | Time for the model to produce its first output. |
 | `mirai_tts_ms` | Time for speech synthesis to produce its first audio. |
-| `mirai_stt_provider` | Which provider recognised the caller's speech: `mira_stt` for our own, `fallback` when its [fallback](#fallback) did. |
-| `mirai_llm_provider`, `mirai_tts_provider` | Which provider served the model and the voice: `mira` for our own, `fallback` for the one that took over. |
+| `mirai_stt_provider` | What recognised the caller's speech: `mira_stt` normally, `fallback` when the [standby](#fallback) did. |
+| `mirai_llm_provider`, `mirai_tts_provider` | What served the model and the voice: `mira` normally, `fallback` when the [standby](#fallback) did. |
 | `mirai_fallback` | `"true"` when any step of the turn ran on a fallback provider. |
 | `mirai_user_language` | The caller's language in this turn, such as `hi-IN`, when speech recognition named one. See [languages](#languages). |
 
@@ -623,13 +623,13 @@ speech recognition named the language. Each entry in `failovers` is
 
 ## Fallback
 
-Every session runs Mirai's own speech recognition, model and speech synthesis.
-If one of them is unavailable during a session, that step moves to a
-third-party fallback and the conversation continues.
+Speech recognition, the model and the voice each have a standby. If one of them
+is unavailable during a session, that step moves to its standby and the
+conversation continues.
 
-You pay ₹1 a minute either way. The providers that served each turn are in
-[`response.done`](#turn-metrics), so you can tell turns that used a fallback
-apart and compare their latency.
+You pay ₹1 a minute either way. [`response.done`](#turn-metrics) says which
+steps of a turn ran on a standby, so you can tell those turns apart and compare
+their latency.
 
 ## Billing
 
