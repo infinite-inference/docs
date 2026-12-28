@@ -43,6 +43,10 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on contributing to this 
 
 Changes are automatically deployed to production when pushed to the main branch via our GitHub integration.
 
+The Mintlify GitHub App must be installed on the organization that owns this repository, and the Git settings in the Mintlify dashboard must point at this repository's `main` branch. Moving the repository to another organization breaks both.
+
+After a merge, check that a new entry appears under **Deployments** on GitHub. If there is none, the site is still serving the previous version.
+
 ## Support
 
 For questions or assistance:
