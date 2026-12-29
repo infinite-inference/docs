@@ -339,7 +339,9 @@ The agent can do the same with [departments](#departments-builtin-destinations).
   is an Indian number in E.164 (`+91` and 10 digits).
 - **Their phone picks up calls from your number.** For `dial_out`, the person
   sees the call's own number as the caller ID. Ask them to save it as a
-  contact, so a spam filter on their phone doesn't hide the call.
+  contact, so a spam filter on their phone doesn't hide the call. If that line
+  refuses the call before their phone rings, we may ring once more from another
+  Mirai number, and they see that one.
 - **Caller ID shown, for `dial_in`.** The person must call from exactly the
   handoff number, with their caller ID shown. A withheld number or another
   phone does not match.
@@ -741,7 +743,7 @@ counts as one request; a call takes up to 20 takeovers in all.
 **Single use.** A takeover joins one call from the person. For `dial_in`, a
 call that doesn't match (a second call from the person, a call after the window
 closes, or a call from another number) is an ordinary incoming call to your
-number, and your agent answers it as a new call. For `dial_out`, we ring once;
+number, and your agent answers it as a new call. For `dial_out`, their phone rings once;
 a call the person makes back to your number is an ordinary incoming call too.
 
 **Idempotency.** Send an `Idempotency-Key`, up to 255 characters. A repeat with
@@ -788,7 +790,7 @@ are filled in once they are known.
 | `expired` | Nobody picked up (`dial_out`) or no matching call came (`dial_in`) before `expires_at`. The caller stayed with the agent. |
 | `no_answer` | `dial_out`: the person's phone rang out, they declined, or it was unreachable. On a SIP trunk, also when the trunk had no free line for the ring. The caller stayed with the agent. |
 | `busy` | `dial_out`: the person's line was busy, as their carrier told us. The caller stayed with the agent. |
-| `dial_failed` | `dial_out`: we couldn't place the call to the person. The request answered `409 handoff_unavailable`, and nothing rang. |
+| `dial_failed` | `dial_out`: we couldn't place the call to the person, so nothing rang. Either the request answered `409 handoff_unavailable`, or the phone line refused the call before their phone rang. On a Mirai number we first ring them once more from another line, when we have one free. The caller stayed with the agent. |
 | `caller_left` | The caller hung up before the person joined. |
 | `join_failed` | The person picked up, or their call matched, but they could not be joined in about 20 seconds. The caller stayed with the agent. |
 | `cancelled` | You cancelled it before the person joined. |

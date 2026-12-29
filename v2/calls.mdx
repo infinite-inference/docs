@@ -234,7 +234,13 @@ for control flow; use `ended_reason` for analytics and support.
 | `voicemail` | `voicemail` | An answering machine answered. Detecting the machine is what sets the status, so this reason and that status always appear together. |
 | `silence-timed-out` | `completed` | Media was live but nobody spoke for the agent's `silence_timeout_secs` (default 30): nobody ever spoke, or the agent's `silence_hang_up` is off and the line stayed quiet after its last check-in. Billable, because the agent ran. |
 | `idle-timed-out` | `completed` | The caller went quiet. The agent checked in (by default once, after about 10 seconds), then said goodbye. See [When the caller goes quiet](/v2/agents#when-the-caller-goes-quiet). Billable. |
-| `no-media` | `failed` | The call was placed but its audio never arrived. An incoming caller who hung up before we answered, and a call to a number whose connection is switched off, also end this way. See the note below. Not billed. |
+| `no-media` | `failed` | The call was placed but its audio never arrived. A call to a number whose connection is switched off also ends this way. See the note below. Not billed. |
+| `caller-hung-up-before-answer` | `no_answer` | An incoming call whose caller hung up in the first seconds, before the agent answered. Nothing to fix. Not billed. |
+| `line-failed` | `failed` | Our own phone line failed the call before anyone answered. Try again in a few minutes. A campaign calls the contact again without using one of their attempts. Not billed. |
+| `line-paused` | `failed` | Our own phone line was paused, so the call wasn't placed. Try again in a few minutes. A campaign waits and calls the contact again without using one of their attempts. Not billed. |
+| `invalid-number` | `failed` | The number doesn't exist. A campaign doesn't call it again. Not billed. |
+| `carrier-rejected` | `failed` | The phone network refused the call. A campaign's usual retries apply. Not billed. |
+| `carrier-error`, `carrier-unreachable` | `failed` | The phone network had an error, or didn't respond. A campaign places the call again later. Not billed. |
 | `insufficient_balance` | `failed` | Your wallet couldn't pay for the call when we set it up, so it never started. An incoming caller is not answered. It has an underscore, the same spelling as the [`402 insufficient_balance`](/v2/wallet#402-insufficient-balance) that `POST /v2/calls` answers with. Not billed. |
 | `spend_limit_reached` | `failed` | The call's [sub-workspace](/v2/sub-workspaces) is at its [spending limit](/v2/sub-workspaces#spending-limits): what is left of the limit couldn't hold the call's worst case, or for an incoming call couldn't cover one minute, so it never started. An incoming caller is not answered. Not billed. |
 | `agent-unavailable` | `failed` | An incoming call that no agent could take. The number has no agent, or its agent is missing, a draft or archived, runs a flow your plan's model can't run, or needs an input an incoming call can't supply. A WhatsApp number or integration that is switched off ends this way too. The caller is not answered. Not billed. |
@@ -261,6 +267,19 @@ vocabulary, but **no call emits it today**. It arrives with a later release.
 See the [roadmap](/general/roadmap).
 </Note>
 
+<Note>
+**Three reasons are new since 25 December 2026.** They used to share a name with
+something else, so update any code that matches the old one.
+
+| New reason | It used to be |
+| :--- | :--- |
+| `caller-hung-up-before-answer` | `customer-did-not-answer`, or `failed` with `no-media` |
+| `line-failed` | `no-media` |
+| `line-paused` | `assistant-error` |
+
+Calls that ended before then keep the reason they had.
+</Note>
+
 <Warning>
 **`no_answer` is under-reported today**
 
@@ -275,8 +294,10 @@ instead, accepting the invite and returning nothing, we have no signal to tell
 as `failed` with `no-media` after the media gate expires.
 
 If you count unanswered calls for retry logic, treat `no_answer`, `busy`, and
-`failed` with `no-media` together as calls that did not connect. None of the
-three is billed, so your costs are unaffected either way. We are working on
+`failed` with `no-media`, `line-failed`, `line-paused`, `carrier-rejected`,
+`carrier-error` or `carrier-unreachable` together as calls that did not
+connect. None of them is billed, so your costs are unaffected either way. Don't
+retry `invalid-number`. We are working on
 this, and the reported status will only get more specific over time.
 </Warning>
 
