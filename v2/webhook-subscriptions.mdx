@@ -147,6 +147,7 @@ Scope: one agent or the whole workspace.
 | `call.handoff.started` | The person joined the call, and the agent stepped back. |
 | `call.handoff.failed` | The takeover did not connect. `data.handoff.reason` is `no_answer`, `expired`, `join_failed`, `caller_left`, `dial_failed` or `worker_unsupported`. Unless the caller left, the caller is still with the agent. |
 | `call.handoff.ended` | The person's part of the call is over, and the call ends with it. `data.handoff` has `duration_secs` and `ended_by`. |
+| `call.handoff.result` | The person marked how the call went: their button, remark and when to call back, in `data.result`. Sent again when they change it or take it back. It can come minutes or days after the call. |
 | `call.transfer.started` | A [transfer with SIP REFER](/v2/sip-trunk#transfer-calls-with-sip-refer) started: we asked your carrier to connect the caller to another number or SIP address. |
 | `call.transfer.succeeded` | Your carrier connected the caller and the agent left the call. The call ends `completed` with `ended_reason: "referred"`. |
 | `call.transfer.failed` | The transfer didn't go through. `data.transfer.reason` is `refused`, `carrier_failed`, `timeout`, `no_response`, `caller_left` or `call_ended`, with `sip_status` and a plain `message`. Unless the caller left, the caller is still with the agent. |
@@ -539,6 +540,51 @@ Every event has the same envelope.
     ```
 
     `call.handoff.requested`, `call.handoff.failed` and `call.handoff.ended` carry the same `data.handoff` and `data.call`, with the takeover as it stands at that moment. On `call.handoff.failed`, `data.handoff.reason` says why it did not connect. On `call.handoff.ended`, `data.handoff` adds `reason`, `ended_by` (`human`, `caller`, `api` or `system`), `ended_at` and `duration_secs`. Each `reason` is described with the [handoff object](/v2/handoff#the-handoff-object).
+  </Accordion>
+  <Accordion title="call.handoff.result">
+    ```json
+    {
+      "id": "evt_14ea…",
+      "type": "call.handoff.result",
+      "created_at": "2026-12-30T10:21:12.480Z",
+      "schema_version": "2026-09-22",
+      "workspace_id": "ws_8c2e…",
+      "subject": {"type": "call", "id": "call_01JZQ9B4M8N3P6R2S5T7V9W1YA"},
+      "test": false,
+      "data": {
+        "result": {
+          "status": "corrected",
+          "button": {"key": "docs_sent", "label": "Documents sent", "counts_as": "completed"},
+          "remark": "Wants the car loan by Friday",
+          "callback_at": "",
+          "marked_at": "2026-12-30T10:21:12.480Z",
+          "corrects": {
+            "button": {"key": "call_back", "label": "Call back", "counts_as": "callback"},
+            "remark": "",
+            "callback_at": "Tomorrow 10 AM",
+            "marked_at": "2026-12-30T10:19:30.115Z"
+          },
+          "human": {"name": "Priya Sharma", "phone": "+919812345678", "email": "priya@example.com"},
+          "call_id": "call_01JZQ9B4M8N3P6R2S5T7V9W1YA",
+          "campaign_id": "cmp_01M5…",
+          "contact_id": "cct_01M5…",
+          "metadata": {"lead": "LEAD-1042"}
+        },
+        "handoff": {"id": "hof_01K2M6A1B3C5D7E9F1G3H5J7K9", "object": "handoff", "state": "ended", "outcome": "completed"},
+        "call": {"id": "call_01JZQ9B4M8N3P6R2S5T7V9W1YA", "object": "call", "status": "completed"}
+      }
+    }
+    ```
+
+    `data.handoff` and `data.call` are shortened here. In `data.result`:
+
+    - `status` is `marked` for a first result, `corrected` when it replaces the one in `corrects`, and `undone` when that one was taken back. On `undone`, `button` is `null` and the call has no result now.
+    - A tap saves at once, and a remark or a time added after it saves again. Expect a `marked` followed by a `corrected`.
+    - `button.key` stays the same when you rename a button. `button.counts_as` is `completed`, `callback`, `not_interested` or `bad_lead`.
+    - `callback_at` is what the person typed, such as `Tomorrow 10 AM`. It is text, not a timestamp.
+    - `metadata` is what you sent with the contact, so you can match the result to your lead.
+    - When the result comes from a later call with the same person, `call_id` is that call and `earlier_call_id` is the campaign's call.
+    - Events can arrive out of order. For one `data.handoff.id`, keep the result with the latest `marked_at`.
   </Accordion>
   <Accordion title="campaign.completed">
     ```json
