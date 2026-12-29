@@ -923,6 +923,7 @@ Subscribe an endpoint to these [call events](/v2/webhook-subscriptions#calls):
 | `call.handoff.started` | The person joined. `data.handoff` and `data.call`. `data.handoff.ai` is `leave` when the agent left the call. |
 | `call.handoff.failed` | It did not connect. `data.handoff.reason` is `no_answer`, `busy`, `expired`, `join_failed`, `caller_left`, `dial_failed` or `worker_unsupported`, and `message` says it in plain words. Unless the caller left, the caller is still with the agent. For one number of a [list](#ring-several-numbers-one-at-a-time), `data.handoff.sequence.continues` is `true` while we ring the next number. |
 | `call.handoff.ended` | The person's part is over. `data.handoff.duration_secs` and `data.handoff.ended_by`. |
+| `call.handoff.result` | The person marked how the call went, changed it or took it back. `data.result` has the button, the remark, when to call back and who took the call. See [an example](/v2/webhook-subscriptions#calls). |
 
 The call's terminal event and its processing events carry the takeover on
 `data.call`, as described below.
