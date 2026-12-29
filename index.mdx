@@ -1,12 +1,12 @@
 ---
 title: "Voice AI at scale"
 sidebarTitle: "Introduction"
-description: "₹200 of real calls to start (about 40 minutes), then ₹5 a minute. Voice agents and speech APIs for Indian languages, on one API key."
+description: "Voice agents at ₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go. Agents and speech APIs for Indian languages, on one API key."
 ---
 
 {/* Figures: STARTER_PAISE (₹200) in mirai-voice console/campaigns_proxy.py;
-    rates and commitments in console/static/pricing.json. ₹1.50 is T1's ₹1
-    voice rate plus ₹0.30 phone line plus ₹0.20 insights. */}
+    T5, T3 and T1 in console/static/pricing.json; Starter in hq canon
+    price.starter and mirai-conductor internal/billing/fixed_plans.go. */}
 
 Voice agents that call your customers, answer your business number, and talk
 to people in the browser and on WhatsApp. The same key gives you text to
@@ -14,9 +14,9 @@ speech, speech to text and a language model.
 
 | | |
 | :--- | :--- |
-| To start | ₹200 of real calls, about 40 minutes |
-| Then | ₹5 a minute, pay as you go |
-| At volume | ₹1.50 a minute all-in, on T1 |
+| To start | ₹200 of credit, calls at ₹1 a minute |
+| Starter | ₹1 a minute from ₹10,000 a month |
+| Pay as you go | ₹5 a minute, no minimum |
 | Languages | 10 Indian languages, plus Hinglish |
 
 <a className="mm-cta" href="https://sandbox.voice.miraiminds.co/#/developers">Create your API key</a> [Read the quickstart](/v2/quickstart)
@@ -141,15 +141,19 @@ webhook that tells you how the call went. When you are ready for real traffic,
 
 ## Pricing
 
-| Plan | Per minute | Commitment |
-| :--- | :--- | :--- |
-| T5 | ₹5 | None |
-| T3 | ₹3 | ₹75,000 a month |
-| T1 | ₹1.50 all-in | ₹1,50,000 a month |
+**₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go.**
 
-Every company starts on T5. T1 is ₹1 a minute for the voice AI, plus ₹0.30 for
-our phone line and ₹0.20 for call insights; T5 and T3 include both. Calls are
-billed in 10-second blocks. Prices exclude GST.
+| Plan | Per minute | Each month | Calls billed in |
+| :--- | :--- | :--- | :--- |
+| Starter | ₹1 | ₹10,000 for 10,000 minutes | Full minutes |
+| T5, pay as you go | ₹5 | No minimum | 10-second blocks |
+| T3 | ₹3 | ₹75,000 | 10-second blocks |
+| T1 | ₹1, plus ₹0.30 for our phone line and ₹0.20 for call insights | ₹1,50,000 | 10-second blocks |
+
+Starter is 10,000 minutes a month, with our phone line, call insights and one
+phone number included. Every started minute is billed in full, and unused
+minutes carry over. T5 and T3 include the phone line and insights too. Prices
+exclude GST.
 [Billing & tiers](/general/tiers) has every plan and how a call is billed. The
 speech APIs have their own prices on the
 [Speech API](/v2/speech#languages-and-prices) and

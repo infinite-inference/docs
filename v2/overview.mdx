@@ -9,7 +9,7 @@ using one workspace API key.
 
 | | Base URL | Price |
 | :--- | :--- | :--- |
-| Sandbox | `https://sandbox.voice.miraiminds.co` | ₹5 a minute, ₹200 to start |
+| Sandbox | `https://sandbox.voice.miraiminds.co` | ₹1 a minute, on ₹200 of credit |
 | Production | `https://prod.voice.miraiminds.co` | Your plan, after [Go live](/v2/go-live) |
 
 The routes are the same on both. A sandbox key works only on the sandbox.
@@ -40,7 +40,7 @@ The routes are the same on both. A sandbox key works only on the sandbox.
     Show any call while it runs, phone calls included.
   </Card>
   <Card title="Realtime API" icon="bolt" href="/v2/realtime">
-    Point an OpenAI Realtime client, such as Pipecat, at Mirai and keep your pipeline. ₹1 a minute, all in.
+    Point an OpenAI Realtime client, such as Pipecat, at Mirai and keep your pipeline. ₹1 a minute.
   </Card>
   <Card title="API reference" icon="code" href="/api-reference/introduction">
     Every endpoint, with examples you can send from the page and a Postman collection.
@@ -57,8 +57,7 @@ Authorization: Bearer sk_live_YOUR_API_KEY
 
 A secret key is `sk_live_` followed by 32 hex characters. It is scoped to one
 workspace. A key created after your company goes live carries your plan's
-[tier](/general/tiers): T5 (pay as you go) unless you have committed to T3 or
-T1. You create, rotate and revoke keys yourself in the console under
+[tier](/general/tiers): `t1` on Starter, `t5` on pay as you go. You create, rotate and revoke keys yourself in the console under
 **Developers**: the [sandbox console](https://sandbox.voice.miraiminds.co/#/developers)
 before you go live, the [live console](https://console.voice.miraiminds.co/#/developers)
 after.

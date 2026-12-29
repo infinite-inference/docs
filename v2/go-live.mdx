@@ -1,12 +1,13 @@
 ---
 title: "Go live: move your sandbox to production"
 sidebarTitle: "Go live"
-description: "Go live in the console for ₹100 of call credit, plus GST. Your agents, calls and numbers move across. In your code you change the base URL and API key, and add your webhook endpoint again with its new secret."
+description: "Go live in the console: ₹1 a minute from ₹10,000 a month, or pay as you go from ₹100, plus GST. Your agents, calls and numbers move across. In your code you change the base URL and API key, and add your webhook endpoint again with its new secret."
 ---
 
 import OutOfCredit from "/snippets/out-of-credit.mdx";
 
-{/* Figures: pricing.json (rates, commitments), LIVE_PAYG_OPENING_PAISE and
+{/* Figures: pricing.json (T5, T3, T1), hq canon price.starter and conductor
+    internal/billing/fixed_plans.go (Starter), LIVE_PAYG_OPENING_PAISE and
     LIVE_GST_BASIS_POINTS (mirai-voice console/webphone.py), MIRA_CODE_DEFAULT_DAYS
     (14), what moves: mirai-conductor internal/adopt/adopt.go (Moved, Kept), what
     stops: console/access_ends.py and conductor internal/v2/access.go. */}
@@ -16,8 +17,8 @@ everything you built moves with it.
 
 | | |
 | :--- | :--- |
-| First payment | ₹118: ₹100 of call credit and ₹18 GST |
-| Per minute | ₹5 to start, ₹1.50 all-in at volume |
+| Per minute | ₹1 from ₹10,000 a month, or ₹5 pay as you go |
+| First payment | ₹11,800 on Starter, or ₹118 pay as you go, GST included |
 | Moves across | Agents, calls, campaigns, numbers |
 | You change | Base URL, API key, webhook endpoint and secret |
 
@@ -31,8 +32,8 @@ everything you built moves with it.
 | Console | [Sandbox console](https://sandbox.voice.miraiminds.co) | [Live console](https://console.voice.miraiminds.co) |
 | API key | Sandbox key | A new key |
 | Webhook secret | Sandbox `whsec_…` | A new `whsec_…` |
-| Price | T5, ₹5 a minute | Your plan |
-| Credit | ₹200 starter credit | What you pay in |
+| Price | ₹1 a minute | Your plan |
+| Credit | ₹200 | What you pay in |
 | End date | 14 days on a self-serve sandbox | None |
 
 The routes, request bodies and responses are the same on both addresses. A
@@ -50,16 +51,18 @@ Only someone who has confirmed their work email can go live.
 
 <Step title="Choose a plan">
 
-| Plan | Per minute | First payment | Commitment |
+| Plan | Per minute | First payment | Each month |
 | :--- | :--- | :--- | :--- |
-| T5 | ₹5 | ₹100 + GST | None |
-| T3 | ₹3 | ₹75,000 + GST | ₹75,000 a month |
-| T1 | ₹1.50 all-in | ₹1,50,000 + GST | ₹1,50,000 a month |
+| Starter | ₹1 | ₹10,000 + GST | ₹10,000 for 10,000 minutes |
+| T5, pay as you go | ₹5 | ₹100 + GST | No minimum |
+| T3 | ₹3 | ₹75,000 + GST | ₹75,000 |
+| T1 | ₹1, plus ₹0.30 for our phone line and ₹0.20 for call insights | ₹1,50,000 + GST | ₹1,50,000 |
 
-GST is 18%, so the first payment is ₹118, ₹88,500 or ₹1,77,000. Everything
-before GST lands in your wallet as call credit. T1 is ₹1 a minute for the
-voice AI, plus ₹0.30 for our phone line and ₹0.20 for call insights; T5 and T3
-include both. Every plan runs the same stack. See
+GST is 18%, so the first payment is ₹11,800, ₹118, ₹88,500 or ₹1,77,000.
+Everything before GST lands in your wallet as call credit. Starter, T5 and T3
+include our phone line and call insights, and Starter includes one phone
+number. Starter bills every started minute in full; the others bill in
+10-second blocks. Every plan runs the same stack. See
 [Billing & tiers](/general/tiers).
 </Step>
 
@@ -76,8 +79,8 @@ These go on your invoices. Type your GSTIN and the rest fills in, or choose
 <Step title="Pay">
 The last screen shows your plan, your business and what moves across. Pay
 through Razorpay: card, UPI or net banking. UPI goes up to ₹1,00,000, so
-T1's first payment of ₹1,77,000 is by card or net banking. On T3 and T1 you
-choose how each month is paid: in the app each month, or automatically by bank
+T1's first payment of ₹1,77,000 is by card or net banking. Starter renews by
+autopay after the first month. On T3 and T1 you choose how each month is paid: in the app each month, or automatically by bank
 mandate.
 </Step>
 
@@ -95,7 +98,7 @@ curl https://prod.voice.miraiminds.co/v2/wallet \
 ```
 
 ```json
-{ "balance_inr": 100, "currency": "INR", "updated_at": "2026-11-05T09:12:44Z" }
+{ "balance_inr": 10000, "currency": "INR", "updated_at": "2026-11-05T09:12:44Z" }
 ```
 </Step>
 </Steps>
@@ -107,7 +110,7 @@ call still links to its agent and a number to its agent.
 
 | Moves | Stays in the sandbox |
 | :--- | :--- |
-| Agents and their versions | Starter credit and its statement |
+| Agents and their versions | Sign-up credit and its statement |
 | Calls, transcripts and results | API keys |
 | Campaigns and their contacts | Webhook endpoints and secrets |
 | Phone numbers, pools and rentals | |

@@ -7,14 +7,14 @@ description: "Make your first AI phone call in five minutes. Get a key, create a
 import OutOfCredit from "/snippets/out-of-credit.mdx";
 
 In five minutes you send four requests and place one real phone call. Your
-sandbox starts with ₹200 of real calls, about 40 minutes at ₹5 a minute.
+sandbox starts with ₹200 of credit, calls at ₹1 a minute.
 
 | | Sandbox now | Production after [Go live](/v2/go-live) |
 | :--- | :--- | :--- |
 | Base URL | `https://sandbox.voice.miraiminds.co` | `https://prod.voice.miraiminds.co` |
 | Key | From the sandbox | From the live console |
-| Price | ₹5 a minute | Your plan |
-| Credit | ₹200 starter | What you add |
+| Price | ₹1 a minute | ₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go |
+| Credit | ₹200 | What you add |
 
 <Note>
 If you are a partner, [**Start building**](/v2/start-building) is the longer
@@ -46,7 +46,7 @@ You get three things on the spot:
 | :--- | :--- | :--- |
 | Secret key | `sk_live_YOUR_API_KEY` | every API request |
 | Webhook secret | `whsec_7d4f1a09c2e58b36a1f0d7c93b2e64a8` | verifying events we send you |
-| Starting balance | `₹200` | about 40 minutes of calls at ₹5 a minute |
+| Starting balance | `₹200` | real calls at ₹1 a minute |
 
 **The key is shown once.** We store only its SHA-256, so we cannot recover a
 lost key; you rotate it instead. Keep both secrets in your secret manager and
@@ -319,15 +319,15 @@ The final event for a connected call:
       "started_at": "2026-07-26T09:15:02Z",
       "ended_at": "2026-07-26T09:16:38Z",
       "duration_secs": 96,
-      "cost": { "amount_inr": 8.34, "per_min_inr": 5, "billing_block_secs": 10 }
+      "cost": { "amount_inr": 1.67, "per_min_inr": 1, "billing_block_secs": 10 }
     },
-    "wallet": { "balance_inr": 191.66 }
+    "wallet": { "balance_inr": 198.33 }
   }
 }
 ```
 
-96 seconds is billed as 10 blocks of 10 seconds. On T5 that is ₹8.34, which
-leaves ₹191.66 of the starting ₹200.
+96 seconds is billed as 10 blocks of 10 seconds. At the
+sandbox's ₹1 a minute that is ₹1.67, which leaves ₹198.33 of the starting ₹200.
 [Blocks are whole and rounded up](/general/tiers#metering), with a one-block
 minimum.
 </Step>
@@ -351,7 +351,7 @@ minimum.
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | `401 unauthorized` | Missing `Bearer ` prefix, or a copy-paste with a newline | Re-copy the key; check `Authorization: Bearer sk_live_…` |
-| `402 insufficient_balance` | Wallet cannot cover one minute at your tier (₹5 on T5) | See [Out of credit](#out-of-credit) below |
+| `402 insufficient_balance` | Wallet cannot cover one minute at your rate (₹1 in the sandbox) | See [Out of credit](#out-of-credit) below |
 | `403 access_expired` | Your sandbox has ended | [Go live](/v2/go-live) to keep using the API |
 | `403 production_workspace_required` | A sandbox key sent to `prod.voice` | Use the sandbox URL, or [go live](/v2/go-live) first |
 | `400 invalid_request` on `voice_id` | The voice is not in the catalogue | Use `ankit`, `anjali`, `ami`, `ashu`, `neha`, `shruti`, `sameer`, `munshi` or `tanvi`, which work on every tier; see [Voices](/v2/voices) |

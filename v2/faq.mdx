@@ -22,7 +22,7 @@ something, such as **Test your agent**, **Create agent**, **Create key** or
 which signs you in from any browser, and a one-click confirmation link. Browser
 test calls and chat work straight away while you confirm. Confirming unlocks
 phone calls, API keys, campaigns, numbers and going live, and brings your
-starter credit to ₹200 on T5, ₹5 a minute, pay as you go.
+sign-up credit to ₹200, with calls at ₹1 a minute.
 
 If you give the same email again later, we send a sign-in link to the sandbox
 you already have instead of starting a new one. If we gave you an access code,
@@ -30,8 +30,8 @@ press **Have an access code?** in the console and enter it there. If you would
 rather set things up with our team, [book a call](https://cal.com/sneh-mehta/15min).
 
 **Is there a sandbox?**
-Yes. Every new workspace starts in the sandbox with ₹200 of real calls, about
-40 minutes at ₹5 a minute. The calls are real and ring real phones, so test
+Yes. Every new workspace starts in the sandbox with ₹200 of credit, calls at ₹1
+a minute. The calls are real and ring real phones, so test
 against your own number. There is no `sk_test_` key and no simulated call. The
 [webhook test vector](/v2/webhooks#test-vector) lets you build and verify your
 handler without placing a call at all. When you are ready for real traffic,
@@ -182,21 +182,25 @@ costs you nothing, and it reduces early hang-ups.
 
 **What does a call cost?**
 
-| Plan | Per minute | Commitment |
-| :--- | :--- | :--- |
-| T5 | ₹5 | None |
-| T3 | ₹3 | ₹75,000 a month |
-| T1 | ₹1.50 all-in | ₹1,50,000 a month |
+₹1 a minute from ₹10,000 a month, or ₹5 a minute pay as you go.
 
-Every company starts on T5. T5 and T3 include our phone line and call
-insights. On T1 the voice AI is ₹1 a minute, our phone line adds ₹0.30 when we
-supply it, and call insights add ₹0.20 (on by default; turn them off in
-**Billing**). Calls on your own telco, WhatsApp or the browser carry no line
-charge.
+| Plan | Per minute | Each month | Calls billed in |
+| :--- | :--- | :--- | :--- |
+| Starter | ₹1 | ₹10,000 for 10,000 minutes | Full minutes |
+| T5, pay as you go | ₹5 | No minimum | 10-second blocks |
+| T3 | ₹3 | ₹75,000 | 10-second blocks |
+| T1 | ₹1, plus ₹0.30 for our phone line and ₹0.20 for call insights | ₹1,50,000 | 10-second blocks |
 
-Calls are billed in 10-second blocks, rounded up, with a one-block minimum. On
-T3, a 96-second call costs ₹5.00 and an 8-second call costs ₹0.50. See
-[Billing & tiers](/general/tiers).
+Starter, T5 and T3 include our phone line and call insights, and Starter
+includes one phone number. On T1 you can bring your own line, or turn insights
+off in **Billing**. Calls on your own telco, WhatsApp or the browser carry no
+line charge. Prices exclude GST.
+
+On Starter, every started minute is billed in full: a 96-second call costs ₹2,
+an 8-second call costs ₹1, and unused minutes carry over to the next month. On
+the other plans, calls are billed in 10-second blocks, rounded up, with a
+one-block minimum: on T5, a 96-second call costs ₹8.34 and an 8-second call
+costs ₹0.84. See [Billing & tiers](/general/tiers).
 
 **What do the model APIs cost?**
 Text to speech costs ₹0.90 a minute on the WebSocket, for as long as the socket
@@ -212,7 +216,7 @@ call you abort after it connects is billed for the time it was connected.
 
 **Am I charged for a voicemail?**
 Yes, because media went live and audio was generated. An 18-second voicemail is
-two billed blocks, which is ₹1.00 on T3.
+one minute on Starter, ₹1, or two 10-second blocks on T5, ₹1.67.
 
 **What happens when I run out of credit?**
 New calls get [`402 insufficient_balance`](/v2/wallet#402-insufficient-balance)
@@ -222,15 +226,16 @@ campaigns pause and keep their place.
 **How do I top up?**
 Once your company has gone live,
 [add credit on Billing](https://console.voice.miraiminds.co/#/billing). A
-sandbox has its ₹200 starter credit; for more, [go live](/v2/go-live) for ₹100,
-plus GST, all of it call credit. Credits land as a `credit` row in
+sandbox has its ₹200 of credit; for more, [go live](/v2/go-live) on Starter, or
+pay as you go from ₹100, plus GST, all of it call credit. Credits land as a `credit` row in
 [`GET /v2/wallet/transactions`](/v2/wallet#list-transactions) and take effect
 immediately.
 
 **Which tier am I on?**
-Your company's plan sets the tier. Every company starts on T5, pay as you go.
-[Go live](/v2/go-live) in the console and you can call today. Commit ₹75,000 a
-month to move to T3, or ₹1,50,000 a month to move to T1. Every tier runs on the
+Your company's plan sets the tier. [Go live](/v2/go-live) in the console on
+Starter, ₹10,000 a month at ₹1 a minute, or pay as you go on T5, and you can
+call today. Two larger plans, T3 at ₹75,000 a month and T1 at ₹1,50,000 a
+month, suit companies with many very short calls. Every tier runs on the
 same Mira stack, and the price is the only difference. See
 [Billing & tiers](/general/tiers).
 

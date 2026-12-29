@@ -20,7 +20,7 @@ below draws on it.
 [Recording transcriptions](/v2/node-agents#what-transcription-costs) for a flow
 are charged like drafts. Top-ups credit the wallet at once. If it cannot cover
 a minute, `POST /v2/calls` returns [`402`](#402-insufficient-balance) and no
-call is placed. Rates and 10-second blocks are on
+call is placed. Rates and billing blocks are on
 [Billing & tiers](/general/tiers).
 
 ## Get balance
@@ -432,12 +432,13 @@ above, which turn calls into a flow and are billed as `flow_generation`.
 
 Once your company has gone live,
 [add credit on Billing](https://console.voice.miraiminds.co/#/billing). The box
-below covers a one-time pack and an unpaid month. A sandbox has its ₹200
-starter credit; for more, [go live](/v2/go-live).
+below covers a one-time pack and an unpaid month. A sandbox has its ₹200 of
+credit; for more, [go live](/v2/go-live).
 
 <OutOfCredit />
 
-Credit is spent at your workspace's agreed rates. On T3 and T1, each month the
+Credit is spent at your workspace's agreed rates. On Starter, unused minutes
+carry over to the next month. On T3 and T1, each month the
 commitment is credited to this wallet, and your calls draw on it. Anything
 unused rolls over and never expires. Top-up credit carries forward too. The
 commitment is not an extra fee on top of usage. Existing agreements keep their
