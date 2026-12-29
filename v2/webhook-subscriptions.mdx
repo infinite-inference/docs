@@ -582,8 +582,8 @@ Every event has the same envelope.
     - A tap saves at once, and a remark or a time added after it saves again. Expect a `marked` followed by a `corrected`.
     - `button.key` stays the same when you rename a button. `button.counts_as` is `completed`, `callback`, `not_interested` or `bad_lead`.
     - `callback_at` is what the person typed, such as `Tomorrow 10 AM`. It is text, not a timestamp.
-    - `metadata` is what you sent with the contact, so you can match the result to your lead.
-    - When the result comes from a later call with the same person, `call_id` is that call and `earlier_call_id` is the campaign's call.
+    - `metadata` is what you sent with the contact, so you can match the result to your lead. It is also at `data.call.metadata`, the same place as in `call.processed`.
+    - When the result comes from a later call with the same person, `call_id` is that call. `earlier_call_id` and `data.call` are the campaign's call.
     - Events can arrive out of order. For one `data.handoff.id`, keep the result with the latest `marked_at`.
   </Accordion>
   <Accordion title="campaign.completed">
