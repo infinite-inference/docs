@@ -1,15 +1,10 @@
-# Voice Agents Documentation
+# Voice Infra docs
 
-Official documentation for Voice Agents - AI-powered conversational systems that automate voice interactions at scale.
+Source of [docs.miraiminds.co](https://docs.miraiminds.co), the documentation for [Voice Infra by Mirai Minds](https://voice.miraiminds.co): AI phone agents, text to speech, speech to text and language model APIs for 10 Indian languages.
 
-## About Voice Agents
-
-Voice Agents combine advanced natural language processing, speech recognition, and intelligent call flow management to handle customer communications without human intervention. Our platform enables businesses to:
-
-- Automate customer support and sales calls
-- Integrate with existing systems (Shopify, WhatsApp, Klaviyo, etc.)
-- Scale to millions of concurrent calls
-- Pay only for productive conversation time
+- [Quickstart](https://docs.miraiminds.co/v2/quickstart)
+- [Use it from Claude or ChatGPT](https://docs.miraiminds.co/connect-claude-chatgpt)
+- [Pricing](https://voice.miraiminds.co/pricing)
 
 ## Documentation Structure
 
