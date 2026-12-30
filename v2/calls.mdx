@@ -241,6 +241,10 @@ for control flow; use `ended_reason` for analytics and support.
 | `setup-timeout` | `failed` | An incoming call we couldn't get ready before the caller's ring ran out. Not billed. |
 | `queue-timeout` | `failed` | A phone call on a Mirai number waited 30 minutes in `queued` and no line came free for it. It is never dialled late. See [pacing and the call queue](#pacing-and-the-call-queue). Not billed. |
 | `carrier-busy` | `failed` | The carrier had no free line for a campaign's call. The campaign places it again without using one of the contact's attempts. A call you place with `POST /v2/calls` on a Mirai number waits in the queue instead. Not billed. |
+| `carrier-unreachable` | `failed` | The phone carrier did not answer our dial, for example while its line is down. The phone may still have rung. Try the number again later. A campaign places it again without using one of the contact's attempts. Not billed. |
+| `carrier-error` | `failed` | The carrier failed while placing the call. Try the number again later. A campaign places it again without using one of the contact's attempts. Not billed. |
+| `carrier-rejected` | `failed` | The carrier refused this call. In a campaign, the contact's ordinary [retries](/v2/campaigns#retries) apply. If one number keeps getting it, check the number. Not billed. |
+| `invalid-number` | `failed` | The number does not exist. Don't dial it again; a campaign doesn't either. Not billed. |
 | `skipped-by-condition` | `aborted` | A pre-call [`skip_call`](/v2/tools#skip-when-a-condition-holds) matched, or your [WhatsApp resolver](/cookbooks/whatsapp-calling-for-partners) answered `allow: false`. Nothing was dialled, and an incoming caller is not answered. Free. |
 | `precall-tool-failed` | `failed` | A pre-call tool with `on_failure: "abort"` failed or ran out of time. Nothing was dialled, and an incoming caller is not answered. Free. |
 | `aborted-by-api` | `aborted` | You called [`POST /abort`](#abort-a-call). An abort produces this reason and no other. Billed for the time it was connected; free before that. |
@@ -275,8 +279,10 @@ instead, accepting the invite and returning nothing, we have no signal to tell
 as `failed` with `no-media` after the media gate expires.
 
 If you count unanswered calls for retry logic, treat `no_answer`, `busy`, and
-`failed` with `no-media` together as calls that did not connect. None of the
-three is billed, so your costs are unaffected either way. We are working on
+`failed` with `no-media`, `carrier-unreachable`, `carrier-error` or
+`carrier-rejected` together as calls that did not connect. Leave out
+`invalid-number`: that number does not exist. None of them is billed, so your
+costs are unaffected either way. We are working on
 this, and the reported status will only get more specific over time.
 </Warning>
 
