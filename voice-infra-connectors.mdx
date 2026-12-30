@@ -1,0 +1,56 @@
+---
+title: "Review calls in Claude or manage incoming calls in ChatGPT"
+sidebarTitle: "Choose what to share"
+description: "Give Claude read-only access to your call results, or let ChatGPT help with incoming calls. Both use your Voice Infra workspace."
+---
+
+Add Voice Infra with the custom URL for the work you want to do. You can sign in with your Voice Infra email or use a sandbox.
+
+## Review calls in Claude
+
+[Add Voice Infra to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Voice%20Infra%20Insights&connectorUrl=https%3A%2F%2Fconsole.voice.miraiminds.co%2Fmcp%2Fclaude-insights) to review calls without giving Claude permission to change anything.
+
+1. Check the name and address below in Claude, then choose **Add** and **Connect**.
+2. Sign in to Voice Infra. Check the workspace and the read-only permissions, then choose **Allow**.
+3. In a new chat, ask “How many calls did we answer in the last seven days? Compare that with the previous seven.”
+
+If Claude asks for the details, use **Voice Infra Insights** and this URL.
+
+```text
+https://console.voice.miraiminds.co/mcp/claude-insights
+```
+
+| Ask Claude | What it reads |
+| --- | --- |
+| “Which agents do I have?” | Workspace details, phone numbers and agent names |
+| “Show me the newest agent’s greeting. What would you shorten?” | The agent’s settings and script |
+| “Which Hindi voices are available?” | Names and language details |
+| “How far did my campaign get?” | Campaign settings, progress and results |
+| “Where did callers get stuck yesterday?” | Call summaries and transcripts |
+
+Claude can suggest a new greeting in chat. This integration can’t save it, run an agent, call anyone, generate audio or spend money.
+
+## Manage incoming calls in ChatGPT
+
+Use ChatGPT to create an agent, test a caller’s question in writing and review incoming calls. Written tests use your workspace balance. This integration can’t place calls, run campaigns or manage billing.
+
+1. Open [ChatGPT Plugins](https://chatgpt.com/plugins), choose **+**, then **Add custom MCP server**. Your workspace admin may need to add it.
+2. Name it **Voice Infra**. Use the URL below and choose **OAuth**.
+3. Read the permissions, choose **Create as a plugin** and follow the sign-in steps. Choose **Look only** to review calls or **Full access** to edit agents, run written tests and change which agent answers a number.
+4. In a new chat, select Voice Infra and ask “What does my newest agent say when someone calls?”
+
+```text
+https://console.voice.miraiminds.co/mcp/chatgpt
+```
+
+Changes to a live agent apply to new calls. Check the phone number and agent before confirming a routing change.
+
+## Privacy and access
+
+The assistant receives the data it reads, including scripts, phone numbers and transcripts. Only share information your business permits. To try the integration with sample agents, sign in to your [sandbox](https://sandbox.voice.miraiminds.co/) first in a fresh browser profile. Use the same URL above and check that the workspace says **Sandbox** before choosing **Allow**. Keep sign-in codes out of the chat.
+
+To stop access, open **Claude & ChatGPT** in Voice Infra and select **Disconnect** beside the integration. Our [service terms](https://voice.miraiminds.co/terms) explain how we use and store call data. Our [privacy notice](https://voice.miraiminds.co/privacy) covers the website and sandbox sign-up.
+
+## Get help
+
+If you see the wrong workspace, choose **Use another email** before you allow access. If a tool is missing, check which URL you added and what your workspace role allows. For help, write to [help@miraiminds.co](mailto:help@miraiminds.co).

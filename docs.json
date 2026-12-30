@@ -52,6 +52,7 @@
             "pages": [
               "index",
               "connect-claude-chatgpt",
+              "voice-infra-connectors",
               "v2/start-building",
               "v2/quickstart",
               "v2/go-live",
