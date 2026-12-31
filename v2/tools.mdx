@@ -176,6 +176,10 @@ are open that day, and the next open day if you are not.
       "date": {
         "type": "string",
         "description": "A day and month they want to come on, such as 9 January. Never a weekday."
+      },
+      "in_days": {
+        "type": "string",
+        "description": "How many days from today, as one whole number, only when they count in days: 'in fifteen days' is 15. For 'four or five days' send 5."
       }
     },
     "required": ["after"]
@@ -186,6 +190,7 @@ are open that day, and the next open day if you are not.
     "query": {
       "weekday": "{{ args.weekday }}",
       "date": "{{ args.date }}",
+      "in_days": "{{ args.in_days }}",
       "after": "{{ args.after }}",
       "closed_weekdays": "Sunday",
       "closed_dates": "26 January,15 August,2 October",
@@ -232,6 +237,7 @@ curl --fail-with-body --get 'https://sandbox.voice.miraiminds.co/tools/date' \
 | --- | --- |
 | `weekday` | One English day name, full or short: `Saturday`, `sat`. On its own it means the coming one, never today. |
 | `date` | `5 January`, `5 Jan`, `fifth January`, `2027-01-05`, `today` or `tomorrow`. Without a year it is the next one to come. |
+| `in_days` | A whole number of days from today: `15` or `fifteen`, for "in fifteen days". Beside a `date` or a `weekday`, it must be the same day. |
 | `after` | A date. The answer is later than this date. |
 | `not_before` | A date. The answer is this date or later. |
 | `time` | `11 AM`, `1:30 PM` or `13:30`. The response adds `time` and `say_time`, and a time that has already passed today counts as closed. |
@@ -239,7 +245,7 @@ curl --fail-with-body --get 'https://sandbox.voice.miraiminds.co/tools/date' \
 | `closed_dates` | Up to 60 dates with commas between them: `2027-03-22,25 December`. One without a year is closed every year. |
 | `timezone` | An IANA timezone that decides what today is. Defaults to `Asia/Kolkata`. |
 
-Send a `weekday`, a `date`, or both. With only `after` or `not_before`, the
+Send a `weekday`, a `date`, both, or `in_days`. With only `after` or `not_before`, the
 answer is the first day that fits. An empty value counts as not sent.
 
 On a closed day, `open` is `false`, `closed_reason` is `closed_weekday`,
