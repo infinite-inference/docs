@@ -814,6 +814,8 @@ a different body is `409 conflict`.
 | `state` | `armed`, `connecting`, `active` or `ended`. See below. |
 | `outcome` | Once `ended`: `completed`, `failed`, `cancelled` or `expired`. |
 | `reason` | Once `ended`: why, from the table below. |
+| `rang_at` | `dial_out`: when the person's phone started ringing, as the phone line reported it. Absent when the line never said so. |
+| `ring_confirmed` | `dial_out`: whether the phone network confirmed that the person's phone was ringing. `true`: it did, at `rang_at`. `false`: nobody picked up and the network never confirmed a ring. The phone may have been off or out of reach, or the call did not get through to it. A few phones ring without the network saying so, so `false` is not proof that it stayed silent. Absent when it is not known: on lines that do not report it, while the phone may still ring, and when somebody picked up. |
 | `created_at`, `expires_at` | RFC 3339, UTC. The person must pick up (`dial_out`) or their call must arrive (`dial_in`) before `expires_at`. |
 | `joined_at`, `ended_at` | RFC 3339, UTC. When the person joined, and when the takeover ended. |
 | `ended_by` | Who ended it once the person had joined: `human`, `caller`, `api` or `system`. |
