@@ -229,6 +229,50 @@ the default, so leaving `connect.type` out is `400 invalid_request` too. It
 works with either `ai` and on every call `dial_out` works on, web calls
 included.
 
+## Brief your teammate, ask them first, and read a line to both
+
+Three fields control what each person hears when your teammate picks up. They
+work with `connect.type: "dial_out"`.
+
+| Field | Who hears it | When |
+| :--- | :--- | :--- |
+| `whisper` | Your teammate only | As soon as they pick up, before they are joined |
+| `require_consent` | Your teammate only | After the whisper, we ask them to say OK. They are joined only once they do |
+| `announce` | The caller and, with `require_consent`, your teammate too | Just before they are joined |
+
+Use all three when two people should hear the same details, such as a visit
+time, a price or an address, before they talk:
+
+```json
+{
+  "connect": { "type": "dial_out", "to": "+919812345678" },
+  "ttl_secs": 45,
+  "require_consent": true,
+  "consent_timeout_secs": 15,
+  "whisper": "नमस्ते, आपकी site visit के लिए owner line पर हैं। जुड़ने के लिए OK बोलिए।",
+  "announce": "Visit Monday को ग्यारह बजे है, price eight thousand rupees है। अब आप दोनों बात कर सकते हैं।"
+}
+```
+
+1. The caller stays with the agent while your teammate's phone rings.
+2. Your teammate picks up and hears the whisper, then "Say OK or press 1 to
+   take the call." On a SIP trunk number key presses don't reach us, so they
+   are only asked to say OK.
+3. They say OK. Both people hear the `announce` line.
+4. They are joined and talk.
+
+If your teammate doesn't say OK within `consent_timeout_secs`, we hang up their
+phone and the takeover ends with `consent_timeout`. If they decline, it ends
+with `consent_declined`. Either way the caller is still with the agent, and a
+[list of numbers](#ring-several-numbers-one-at-a-time) moves on to the next.
+
+Without `require_consent`, your teammate is joined when the whisper ends, and
+only the caller hears the `announce` line.
+
+After they are joined the agent is silent: you can't read or play anything
+more into the call. Both people see only your business number, never each
+other's.
+
 ## Ring several numbers, one at a time
 
 Send `connect.to` as a list, with `connect.type: "dial_out"`, and we ring the
@@ -720,6 +764,10 @@ person dials (`connect.dial`).
 | `connect.strategy` | With `connect.to` as a list: `sequential` (the default) or `round_robin`. |
 | `ttl_secs` | How long the window stays open: how long we ring the person (`dial_out`), or how long we wait for their call (`dial_in`). With a list, how long each number rings. Default `60`, from `15` to `180`. |
 | `instruction` | Up to 1,000 characters. The agent gets it as a [live instruction](/v2/live-control) when the takeover is armed, for example to ask the caller to hold. It is not read out word for word. |
+| `whisper` | Up to 300 characters, spoken to your teammate only, before they are joined. With `require_consent`, the first 160 characters are spoken. See [Brief your teammate](#brief-your-teammate-ask-them-first-and-read-a-line-to-both). |
+| `announce` | Up to 500 characters, spoken just before they are joined: to the caller, and with `require_consent` to your teammate too. |
+| `require_consent` | `true`: your teammate is asked to say OK before they are joined. `dial_out` only. Default `false`. |
+| `consent_timeout_secs` | How long your teammate has to say OK after the whisper. Default `5`, from `3` to `15`. |
 | `metadata` | Your own fields, up to 2 KB of JSON. Returned on the takeover, unchanged. |
 | `mode` | `talk`, the default and the only value today: the person talks to the caller. |
 | `ai` | `paused` (the default): the agent stays on the call, silent, once the person joins. `leave`: after its hand-over line the agent [leaves the call](#let-the-agent-leave-ai-leave), and from then the call bills the phone line only. `leave` works on numbers rented from Mirai; anywhere else it is `400 unsupported_ai`. |
@@ -790,6 +838,8 @@ are filled in once they are known.
 | `busy` | `dial_out`: the person's line was busy, as their carrier told us. The caller stayed with the agent. |
 | `dial_failed` | `dial_out`: we couldn't place the call to the person. The request answered `409 handoff_unavailable`, and nothing rang. |
 | `caller_left` | The caller hung up before the person joined. |
+| `consent_timeout` | With `require_consent`: your teammate picked up and didn't say OK in time. The caller stayed with the agent. |
+| `consent_declined` | With `require_consent`: your teammate declined or hung up before saying OK. The caller stayed with the agent. |
 | `join_failed` | The person picked up, or their call matched, but they could not be joined in about 20 seconds. The caller stayed with the agent. |
 | `cancelled` | You cancelled it before the person joined. |
 | `human_hung_up` | The person hung up. The call ended. |
